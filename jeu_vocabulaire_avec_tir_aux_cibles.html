@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jeu de Vocabulaire - Prof. Yassine Omari</title>
+<style>
+  * { box-sizing: border-box; font-family: 'Comic Sans MS', 'Trebuchet MS', 'Segoe UI', sans-serif; }
+  body {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 50%, #43e97b 100%);
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 12px;
+    color: #2d3436;
+  }
+  .app-card {
+    background: #ffffff;
+    border-radius: 24px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+    width: 100%;
+    max-width: 720px;
+    padding: 22px;
+    text-align: center;
+    border: 4px solid #fff;
+    position: relative;
+    overflow: hidden;
+  }
+  header {
+    background: linear-gradient(90deg, #ff9a9e 0%, #fad0c4 99%, #fad0c4 100%);
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 18px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+  }
+  header h1 { margin: 0; font-size: 1.6rem; color: #2d3436; }
+  .prof-badge {
+    display: inline-block;
+    margin-top: 6px;
+    background: #2d3436;
+    color: #ffeaa7;
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+  }
+  .stats-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    background: #f1f7ff;
+    padding: 10px 16px;
+    border-radius: 14px;
+    margin-bottom: 12px;
+    font-weight: bold;
+    font-size: 1rem;
+    color: #0984e3;
+    border: 2px solid #dfe6e9;
+  }
+  .progress-wrap {
+    width: 100%;
+    height: 16px;
+    background: #dfe6e9;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 16px;
+    border: 2px solid #b2bec3;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #00b894, #55efc4);
+    transition: width 0.35s ease;
+  }
+  .question-card {
+    background: #fff9e6;
+    border: 3px dashed #fdcb6e;
+    border-radius: 18px;
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+  .dir-pill {
+    display: inline-block;
+    background: #6c5ce7;
+    color: #fff;
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: bold;
+    margin-bottom: 8px;
+  }
+  .word-target {
+    font-size: 2.1rem;
+    font-weight: bold;
+    color: #2d3436;
+    margin: 6px 0;
+  }
+  .options-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .opt-btn {
+    background: #f8f9fa;
+    border: 3px solid #74b9ff;
+    border-radius: 14px;
+    padding: 12px 16px;
+    font-size: 1.15rem;
+    font-weight: bold;
+    color: #2d3436;
+    cursor: pointer;
+    transition: transform 0.12s, background 0.2s;
+  }
+  .opt-btn:hover:not(:disabled) {
+    background: #e1f5fe;
+    transform: scale(1.02);
+  }
+  .opt-btn.correct {
+    background: #55efc4 !important;
+    border-color: #00b894 !important;
+    color: #004d40 !important;
+    transform: scale(1.03);
+  }
+  .opt-btn.wrong {
+    background: #fab1a0 !important;
+    border-color: #d63031 !important;
+    color: #5c0b0b !important;
+  }
+  .feedback {
+    margin: 12px 0;
+    font-size: 1.15rem;
+    font-weight: bold;
+    min-height: 28px;
+  }
+  .btn-fun {
+    background: linear-gradient(90deg, #0984e3, #6c5ce7);
+    color: #fff;
+    border: none;
+    padding: 12px 26px;
+    font-size: 1.15rem;
+    font-weight: bold;
+    border-radius: 30px;
+    cursor: pointer;
+    box-shadow: 0 5px 12px rgba(9,132,227,0.35);
+    transition: transform 0.15s;
+    margin: 6px;
+  }
+  .btn-fun:hover { transform: scale(1.05); }
+  .btn-secondary {
+    background: linear-gradient(90deg, #636e72, #2d3436);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+  }
+  .btn-green {
+    background: linear-gradient(90deg, #00b894, #00cec9);
+  }
+  .hidden { display: none; }
+  .name-input { font-size:1.3rem; padding:12px 16px; border:3px solid #74b9ff; border-radius:14px; width:90%; max-width:340px; text-align:center; margin:10px 0; }
+  .mode-title { color:#6c5ce7; margin:16px 0 2px; }
+  .mode-desc { font-size:0.95rem; margin:4px 0 8px; }
+  .btn-practice { background: linear-gradient(90deg, #00b894, #00cec9); }
+  .zone {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    min-height: 58px;
+    padding: 12px;
+    border-radius: 14px;
+    margin: 10px 0;
+  }
+  .answer-zone {
+    background: #e8f8f5;
+    border: 3px solid #00b894;
+  }
+  .bank-zone {
+    background: #f1f2f6;
+    border: 3px dashed #74b9ff;
+  }
+  .word-chip {
+    background: #6c5ce7;
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 12px;
+    font-size: 1.05rem;
+    font-weight: bold;
+    cursor: pointer;
+    user-select: none;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.15);
+    transition: transform 0.1s;
+  }
+  .word-chip:hover { transform: translateY(-2px); }
+  .word-chip.placed { background: #00b894; }
+  footer {
+    margin-top: 16px;
+    font-size: 0.85rem;
+    color: #636e72;
+    font-weight: bold;
+    border-top: 2px solid #f1f2f6;
+    padding-top: 10px;
+  }
+  .menu-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  @media (max-width: 500px) {
+    .menu-grid { grid-template-columns: 1fr; }
+    .word-target { font-size: 1.65rem; }
+  }
+
+  /* --- Personnage --- */
+  .avatar-slot { display:flex; align-items:center; justify-content:center; gap:8px; margin-bottom:8px; min-height:52px; }
+  .av-emoji { font-size:2.5rem; display:inline-block; }
+  .av-bubble { background:#fff; border:2px solid #74b9ff; border-radius:14px; padding:4px 10px; font-weight:bold; font-size:0.95rem; max-width:75%; }
+  @keyframes bounce { 0%,100%{transform:translateY(0)} 30%{transform:translateY(-14px) scale(1.15)} 60%{transform:translateY(0)} }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-8px)} 40%{transform:translateX(8px)} 60%{transform:translateX(-6px)} 80%{transform:translateX(6px)} }
+  .av-happy { animation: bounce 0.6s; }
+  .av-sad { animation: shake 0.5s; }
+  .avatar-btn { line-height:1.3; }
+  /* --- Mini-jeux --- */
+  .play-area { position:relative; height:230px; background:linear-gradient(#cfeaff,#ffffff); border:3px solid #74b9ff; border-radius:16px; overflow:hidden; margin:10px 0; }
+  .falling { position:absolute; left:50%; transform:translateX(-50%); top:0; background:#fff9e6; border:3px solid #fdcb6e; border-radius:14px; padding:6px 16px; font-size:1.6rem; font-weight:bold; white-space:nowrap; }
+  .ground { position:absolute; bottom:0; left:0; right:0; height:22px; background:#55efc4; }
+  .match-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:10px 0; }
+  .mcard { min-height:64px; border-radius:12px; border:3px solid #6c5ce7; background:#6c5ce7; color:#fff; font-size:1.05rem; font-weight:bold; cursor:pointer; padding:6px; }
+  .mcard.open { background:#fff9e6; color:#2d3436; border-color:#fdcb6e; }
+  .mcard.done { background:#55efc4; color:#004d40; border-color:#00b894; }
+  /* --- Jeu de tir à l'arc : cibles de vocabulaire --- */
+  .archery-arena { position:relative; background:linear-gradient(#dff4ff,#f7fff0); border:3px solid #74b9ff; border-radius:18px; padding:14px; min-height:285px; overflow:hidden; }
+  .archery-word { font-size:1.8rem; font-weight:900; color:#6c5ce7; margin:4px 0 12px; }
+  .targets-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  .target-btn { min-height:94px; border:0; border-radius:50%; background:radial-gradient(circle,#fff 0 17%,#e74c3c 18% 34%,#fff 35% 51%,#0984e3 52% 68%,#fff 69%); box-shadow:0 5px 10px #0002; color:#17202a; font-weight:900; font-size:1rem; padding:12px; cursor:pointer; text-shadow:0 1px 2px #fff; }
+  .target-btn:disabled { opacity:.75; cursor:default; }
+  .target-btn.hit { outline:5px solid #00b894; transform:scale(1.05); }
+  .archery-launch { font-size:2.5rem; margin-top:8px; }
+  .arrow-flight { display:inline-block; animation:arrowFly .42s ease-out; }
+  @keyframes arrowFly { from{transform:translate(-80px,35px) rotate(-25deg);opacity:.2} to{transform:translate(0,0) rotate(0);opacity:1} }
+  @media(max-width:500px){.target-btn{min-height:82px;font-size:.9rem}.targets-grid{gap:8px}}
+</style>
+</head>
+<body>
+
+<div class="app-card">
+  <header>
+    <h1>🌟 Super Jeu de Vocabulaire — 6e AEP 🌟</h1>
+    <div class="prof-badge">Prof. Yassine Omari — ذ. ياسين عمري</div>
+  </header>
+
+  <!-- ÉCRAN PRÉNOM -->
+  <div id="name-screen" class="hidden">
+    <h2 style="color:#0984e3;">Salut ! 👋 مرحبا!</h2>
+    <p style="font-size:1.1rem;">Comment t'appelles-tu ?<br><span dir="rtl">ما اسمك؟</span></p>
+    <input id="name-input" class="name-input" type="text" maxlength="20" placeholder="Ton prénom · اسمك" onkeydown="if(event.key==='Enter') saveName()">
+    <div><button class="btn-fun btn-green" onclick="saveName()">✅ Valider · تأكيد</button></div>
+  </div>
+
+  <!-- ÉCRAN D'ACCUEIL -->
+  <div id="start-screen" class="hidden">
+    <div class="avatar-slot"></div>
+    <h2 style="color:#0984e3;">Bienvenue, <span class="pname">champion</span> ! 🚀</h2>
+    <p style="font-size:1.05rem; margin:6px 0;">Choisis ton mode de jeu :<br><span dir="rtl">اختر نمط اللعب</span></p>
+
+    <h3 class="mode-title">🎯 Défi · تحدي</h3>
+    <p class="mode-desc">5 bonnes réponses pour débloquer le niveau suivant, puis le grand défi : traduire 100 phrases de l'arabe vers le français !<br><span dir="rtl">5 إجابات صحيحة للانتقال إلى المستوى التالي، ثم تحدي ترجمة 100 جملة من العربية إلى الفرنسية</span></p>
+    <button class="btn-fun hidden" id="continue-btn" style="background:linear-gradient(90deg,#fd79a8,#e84393);" onclick="continueGame()">▶️ Continuer</button><br>
+    <button class="btn-fun btn-green" onclick="startQuiz(0)">🎮 Commencer l'aventure</button>
+    <div class="menu-grid">
+      <button class="btn-fun" onclick="startQuiz(0)">Niveau 1 · المستوى 1</button>
+      <button class="btn-fun" onclick="startQuiz(1)">Niveau 2 · المستوى 2</button>
+      <button class="btn-fun" onclick="startQuiz(2)">Niveau 3 · المستوى 3</button>
+      <button class="btn-fun" onclick="startQuiz(3)">Niveau 4 · المستوى 4</button>
+      <button class="btn-fun" onclick="startQuiz(4)">Niveau 5 · المستوى 5</button>
+      <button class="btn-fun" style="background:linear-gradient(90deg,#e17055,#fdcb6e);" onclick="startOrderGame()">🧩 100 Phrases · 100 جملة</button>
+    </div>
+
+    <h3 class="mode-title">🏋️ Entraînement libre · تدريب حر</h3>
+    <p class="mode-desc">Sans limite : révise tous les mots du niveau, puis passe au suivant.<br><span dir="rtl">بدون حدود: راجع جميع كلمات المستوى ثم انتقل إلى المستوى الموالي</span></p>
+    <div class="menu-grid">
+      <button class="btn-fun btn-practice" onclick="startPractice(0)">Niveau 1 · المستوى 1</button>
+      <button class="btn-fun btn-practice" onclick="startPractice(1)">Niveau 2 · المستوى 2</button>
+      <button class="btn-fun btn-practice" onclick="startPractice(2)">Niveau 3 · المستوى 3</button>
+      <button class="btn-fun btn-practice" onclick="startPractice(3)">Niveau 4 · المستوى 4</button>
+      <button class="btn-fun btn-practice" onclick="startPractice(4)">Niveau 5 · المستوى 5</button>
+    </div>
+    <p class="mode-desc" style="margin-top:12px;">Revois les mots où tu t'es trompé(e).<br><span dir="rtl">راجع الكلمات التي أخطأت فيها</span></p>
+    <button class="btn-fun" id="review-btn" style="background:linear-gradient(90deg,#e17055,#d63031);" onclick="startReview()">🔁 Révision des erreurs</button>
+
+    <h3 class="mode-title">🎲 Mini-jeux · ألعاب مصغرة</h3>
+    <p class="mode-desc">Choisis un jeu, puis un niveau.<br><span dir="rtl">اختر لعبة ثم اختر المستوى</span></p>
+    <div class="menu-grid">
+      <button class="btn-fun" style="background:linear-gradient(90deg,#00b4db,#0083b0);" onclick="pickLevel('race')">🚀 Course de mots<br><small>سباق الكلمات</small></button>
+      <button class="btn-fun" style="background:linear-gradient(90deg,#8e44ad,#c0392b);" onclick="pickLevel('match')">🃏 Paires<br><small>الأزواج</small></button>
+      <button class="btn-fun" style="background:linear-gradient(90deg,#f39c12,#e74c3c);" onclick="pickLevel('time')">⏱ Chrono 60 s<br><small>تحدي 60 ثانية</small></button>
+    </div>
+
+    <p style="margin-top:14px;">
+      <button class="btn-fun btn-secondary" style="font-size:0.9rem; padding:6px 16px;" onclick="changeAvatar()">🎭 Changer de personnage · تغيير الشخصية</button>
+      <button class="btn-fun btn-secondary" id="voice-btn" style="font-size:0.9rem; padding:6px 16px;" onclick="toggleVoice()">🔊 Voix</button>
+      <button class="btn-fun btn-secondary" style="font-size:0.9rem; padding:6px 16px;" onclick="changeName()">✏️ Changer de prénom · تغيير الاسم</button>
+    </p>
+  </div>
+
+  <!-- ÉCRAN QUIZ -->
+  <div id="quiz-screen" class="hidden">
+    <div class="avatar-slot"></div>
+    <div class="stats-bar">
+      <span id="stage-text">Niveau 1 / 5 · المستوى 1</span>
+      <span id="streak-text">⭐ Série : 0</span>
+      <span id="score-text">Score : 0 / 10</span>
+    </div>
+    <div class="progress-wrap"><div class="progress-fill" id="progress-fill"></div></div>
+
+    <div class="question-card">
+      <div class="dir-pill" id="dir-pill">FR ➔ AR</div>
+      <div class="word-target" id="word-target">...</div>
+      <button class="btn-fun hidden" id="speak-btn" onclick="speakCurrent()" style="padding:4px 16px; font-size:1.1rem; margin:4px;">🔊</button>
+    </div>
+
+    <div class="options-list" id="options-list"></div>
+    <div class="feedback" id="quiz-feedback"></div>
+    <div>
+      <button class="btn-fun hidden" id="next-q-btn" onclick="nextQuestion()">Suivant ➔</button>
+      <button class="btn-fun btn-secondary" onclick="goHome()">🏠 Menu</button>
+    </div>
+  </div>
+
+  <!-- ÉCRAN 100 PHRASES -->
+  <div id="order-screen" class="hidden">
+    <div class="avatar-slot"></div>
+    <div class="stats-bar">
+      <span>🧩 Défi des 100 Phrases · تحدي 100 جملة</span>
+      <span id="order-counter">Phrase 1 / 100</span>
+    </div>
+    <div class="progress-wrap"><div class="progress-fill" id="order-progress-fill"></div></div>
+
+    <div class="question-card" style="padding:14px;">
+      <div class="dir-pill">Arabe ➔ Français · عربي ➔ فرنسي</div>
+      <div class="word-target" id="ar-sentence" dir="rtl" style="font-size:1.6rem;"></div>
+    </div>
+    <p style="font-weight:bold; color:#2d3436; margin:6px 0;">Traduis la phrase en français en cliquant sur les mots dans le bon ordre :<br><span dir="rtl">ترجم الجملة إلى الفرنسية بالنقر على الكلمات بالترتيب الصحيح</span></p>
+    <div class="zone answer-zone" id="answer-zone"></div>
+    <div class="zone bank-zone" id="bank-zone"></div>
+
+    <div class="feedback" id="order-feedback"></div>
+    <div>
+      <button class="btn-fun btn-green" onclick="checkSentence()">✅ Vérifier</button>
+      <button class="btn-fun" style="background:#fdcb6e; color:#2d3436;" onclick="resetSentence()">🔄 Effacer</button>
+      <button class="btn-fun btn-secondary" onclick="skipSentence()">⏭ Passer</button>
+      <button class="btn-fun btn-secondary" onclick="goHome()">🏠 Menu</button>
+    </div>
+  </div>
+
+  <!-- ÉCRAN DE VICTOIRE -->
+  <div id="win-screen" class="hidden">
+    <div class="avatar-slot"></div>
+    <h2 style="font-size:2rem; color:#00b894;">🏆 BRAVO <span class="pname">champion</span> ! 🏆</h2>
+    <p style="font-size:1.2rem;">Tu as terminé tous les niveaux du jeu de <strong>Prof. Yassine Omari</strong> !</p>
+    <button class="btn-fun btn-green" onclick="goHome()">🔁 Rejouer</button>
+  </div>
+
+  <!-- ÉCRAN PERSONNAGE -->
+  <div id="avatar-screen" class="hidden">
+    <h2 style="color:#0984e3;">Choisis ton personnage 🎭</h2>
+    <p dir="rtl" style="font-weight:bold;">اختر شخصيتك</p>
+    <div class="menu-grid" id="avatar-grid"></div>
+  </div>
+
+  <!-- ÉCRAN CHOIX DU NIVEAU (MINI-JEUX) -->
+  <div id="level-screen" class="hidden">
+    <h2 id="level-title" style="color:#0984e3;"></h2>
+    <p style="font-weight:bold;">Choisis le niveau · اختر المستوى</p>
+    <div class="menu-grid" id="level-grid"></div>
+    <button class="btn-fun btn-secondary" onclick="goHome()">🏠 Menu</button>
+  </div>
+
+  <!-- MINI-JEU : TIR À L'ARC -->
+  <div id="archery-screen" class="hidden">
+    <div class="avatar-slot"></div>
+    <div class="stats-bar"><span>🏹 Tir à l'arc · الرماية</span><span id="archery-count">1 / 10</span><span id="archery-score">⭐ 0</span></div>
+    <div class="question-card">
+      <div class="dir-pill" id="archery-dir">Français ➔ Arabe</div>
+      <div class="word-target" id="archery-word">...</div>
+      <p>أصب الهدف الذي يحمل الترجمة الصحيحة</p>
+    </div>
+    <div class="archery-arena">
+      <div class="targets-grid" id="archery-targets"></div>
+      <div class="archery-launch" id="archery-launch">🏹</div>
+    </div>
+    <div class="feedback" id="archery-feedback" aria-live="polite"></div>
+    <button class="btn-fun btn-secondary" onclick="goHome()">🏠 Menu</button>
+  </div>
+
+  <!-- MINI-JEU : COURSE DE MOTS -->
+  <div id="race-screen" class="hidden">
+    <div class="avatar-slot"></div>
+    <div class="stats-bar"><span>🚀 Course · سباق</span><span id="race-info">Mot 1 / 15</span><span id="race-score">✅ 0</span></div>
+    <div class="play-area"><div class="falling" id="falling-word">...</div><div class="ground"></div></div>
+    <div class="options-list" id="race-options"></div>
+    <div class="feedback" id="race-feedback"></div>
+    <div><button class="btn-fun btn-secondary" onclick="goHome()">🏠 Menu</button></div>
+  </div>
+
+  <!-- MINI-JEU : PAIRES -->
+  <div id="match-screen" class="hidden">
+    <div class="avatar-slot"></div>
+    <div class="stats-bar"><span>🃏 Paires · الأزواج</span><span id="match-moves">Coups : 0</span><span id="match-found">0 / 6</span></div>
+    <p style="margin:6px 0; font-weight:bold;">Trouve chaque mot français et sa traduction arabe !<br><span dir="rtl">جد كل كلمة فرنسية مع ترجمتها العربية</span></p>
+    <div class="match-grid" id="match-grid"></div>
+    <div><button class="btn-fun btn-secondary" onclick="goHome()">🏠 Menu</button></div>
+  </div>
+
+  <!-- MINI-JEU : CHRONO -->
+  <div id="time-screen" class="hidden">
+    <div class="avatar-slot"></div>
+    <div class="stats-bar"><span>⏱ Chrono · تحدي الوقت</span><span id="time-left">60 s</span><span id="time-score">✅ 0</span></div>
+    <div class="progress-wrap"><div class="progress-fill" id="time-fill" style="width:100%"></div></div>
+    <div class="question-card">
+      <div class="dir-pill" id="time-dir">...</div>
+      <div class="word-target" id="time-word">...</div>
+    </div>
+    <div class="options-list" id="time-options"></div>
+    <div><button class="btn-fun btn-secondary" onclick="goHome()">🏠 Menu</button></div>
+  </div>
+
+  <!-- ÉCRAN RÉSULTAT -->
+  <div id="result-screen" class="hidden">
+    <div class="avatar-slot"></div>
+    <h2 id="result-title" style="color:#0984e3;"></h2>
+    <p id="result-text" style="font-size:1.2rem; font-weight:bold;"></p>
+    <button class="btn-fun btn-green" onclick="replayGame()">🔁 Rejouer · إعادة</button>
+    <button class="btn-fun btn-secondary" onclick="goHome()">🏠 Menu</button>
+  </div>
+
+  <footer>
+    Application éducative interactive © 2026 — <strong>Prof. Yassine Omari (ذ. ياسين عمري)</strong>
+  </footer>
+</div>
+
+<script>
+// --- SONS SYNTHÉTISÉS (100% HORS LIGNE) ---
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function playTone(freq, type, duration) {
+  try {
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  } catch (e) {}
+}
+function soundWin() { playTone(523, 'sine', 0.12); setTimeout(() => playTone(659, 'sine', 0.12), 110); setTimeout(() => playTone(784, 'sine', 0.2), 220); }
+function soundFail() { playTone(220, 'sawtooth', 0.25); }
+
+// --- DONNÉES : 5 NIVEAUX DE VOCABULAIRE ---
+const levels = [
+  // Niveau 1
+  [
+    { fr: "La ville", ar: "المدينة" }, { fr: "Un pays", ar: "الدولة" }, { fr: "Nord", ar: "شمال" },
+    { fr: "Histoire", ar: "قصة" }, { fr: "Le mot", ar: "كلمة" }, { fr: "La phrase", ar: "الجملة" },
+    { fr: "Marcher", ar: "يتمشى" }, { fr: "Pour", ar: "لأجل" }, { fr: "Danser", ar: "رقص" },
+    { fr: "Chanter", ar: "غنى" }, { fr: "Habiter", ar: "يسكن" }, { fr: "Lire", ar: "يقرأ" },
+    { fr: "Boire", ar: "يشرب" }, { fr: "Regarder", ar: "يشاهد" }, { fr: "Jouer", ar: "يلعب" },
+    { fr: "Terminer", ar: "أكمل" }, { fr: "Travailler", ar: "يعمل" }, { fr: "Tout", ar: "كل" },
+    { fr: "La région", ar: "منطقة" }, { fr: "Un lieu", ar: "مكان" }, { fr: "Peu", ar: "قليل" },
+    { fr: "Arbre", ar: "شجرة" }, { fr: "Sable", ar: "رمل" }, { fr: "Toujours", ar: "دائما" },
+    { fr: "Le champ", ar: "حقل" }, { fr: "Amis", ar: "أصدقاء" }, { fr: "Le monde", ar: "العالم" },
+    { fr: "Le passé", ar: "الماضي" }, { fr: "Le présent", ar: "الحاضر" }, { fr: "Le futur", ar: "المستقبل" },
+    { fr: "Hier", ar: "البارح" }, { fr: "Maintenant", ar: "الآن" }, { fr: "Avant", ar: "قبل" },
+    { fr: "Demain", ar: "غدا" }, { fr: "Aujourd'hui", ar: "اليوم" }, { fr: "Moment", ar: "لحظة" },
+    { fr: "Année", ar: "سنة، عام" }, { fr: "Art", ar: "فن" }, { fr: "Comme", ar: "مثل" },
+    { fr: "Sur", ar: "على" }, { fr: "Où", ar: "أين" }, { fr: "Homme", ar: "رجل" },
+    { fr: "Cheval", ar: "حصان" }, { fr: "Sous", ar: "تحت" }, { fr: "Le roi", ar: "ملك" },
+    { fr: "Ouvrir", ar: "فتح" }, { fr: "Fermer", ar: "أغلق" }, { fr: "Fabriquer", ar: "صنع" },
+    { fr: "Parfois", ar: "أحيانا" }, { fr: "Précieux", ar: "ثمين، غالي" }, { fr: "Autre", ar: "آخر" },
+    { fr: "La femme", ar: "المرأة" }, { fr: "La cérémonie", ar: "احتفال" }, { fr: "Entrer", ar: "دخل" },
+    { fr: "Sortir", ar: "خرج" }, { fr: "Le visage", ar: "الوجه" }, { fr: "Respecter", ar: "يحترم" },
+    { fr: "Le bonheur", ar: "السعادة" }, { fr: "La vie", ar: "الحياة" }, { fr: "Vacance", ar: "العطلة" },
+    { fr: "Libre", ar: "حر" }, { fr: "Visiter", ar: "زار" }, { fr: "La campagne", ar: "القرية" },
+    { fr: "La plage", ar: "الشاطئ" }, { fr: "La mer", ar: "البحر" }, { fr: "La nature", ar: "الطبيعة" },
+    { fr: "Heureux", ar: "سعيد" }, { fr: "Rire", ar: "ضحك" }, { fr: "Oublier", ar: "نسي" },
+    { fr: "Métier", ar: "مهنة" }, { fr: "Agriculture", ar: "فلاحة" }, { fr: "Riche", ar: "غني" },
+    { fr: "Pauvre", ar: "فقير، مسكين" }, { fr: "Chaud", ar: "ساخن" }, { fr: "Froid", ar: "بارد" },
+    { fr: "Acheter", ar: "اشترى" }, { fr: "Vendre", ar: "باع" }, { fr: "Chercher", ar: "يبحث عن" },
+    { fr: "Tomber", ar: "سقط" }, { fr: "Aider", ar: "ساعد" }, { fr: "Rester", ar: "بقي" },
+    { fr: "Vite", ar: "سريع" }, { fr: "Ancien", ar: "قديم" }
+  ],
+  // Niveau 2
+  [
+    { fr: "Chemin", ar: "مسلك" }, { fr: "Sauter", ar: "قفز" }, { fr: "La route", ar: "طريق" },
+    { fr: "Suivre", ar: "اتبع" }, { fr: "Proposer", ar: "اقترح" }, { fr: "Le départ", ar: "انطلاق" },
+    { fr: "Mieux", ar: "أفضل" }, { fr: "Partir", ar: "انطلق" }, { fr: "Quitter", ar: "ترك" },
+    { fr: "Une chose", ar: "شيء" }, { fr: "Oser", ar: "تجرأ" }, { fr: "Peur", ar: "خوف" },
+    { fr: "Raconter", ar: "حكى" }, { fr: "Vouloir", ar: "أراد" }, { fr: "Pêcher", ar: "اصطاد، قنص" },
+    { fr: "Sauver", ar: "أنقذ" }, { fr: "Développement", ar: "تنمية" }, { fr: "Connaître", ar: "عرف" },
+    { fr: "Clair", ar: "واضح" }, { fr: "Mauvais", ar: "سيء" }, { fr: "Lever", ar: "رفع" },
+    { fr: "Fuir", ar: "هرب" }, { fr: "Revenir", ar: "رجع" }, { fr: "Soif", ar: "عطش" },
+    { fr: "Faim", ar: "جوع" }, { fr: "Fils", ar: "ابن" }, { fr: "Une rivière", ar: "واد" },
+    { fr: "Rigoler", ar: "مزح" }, { fr: "Pleurer", ar: "بكى" }, { fr: "Commencer", ar: "بدأ" },
+    { fr: "Catastrophe", ar: "كارثة" }, { fr: "Empêcher", ar: "منع" }, { fr: "Crier", ar: "صرخ" },
+    { fr: "Sage", ar: "حكيم" }, { fr: "Terrible", ar: "مخيف" }, { fr: "Cascade", ar: "شلال" },
+    { fr: "Au bord", ar: "على حافة" }, { fr: "Pierre", ar: "حجرة" }, { fr: "Sentir", ar: "شعر ب" },
+    { fr: "Protéger", ar: "حمى" }, { fr: "Percevoir", ar: "رأى" }, { fr: "Émotion", ar: "أحاسيس" },
+    { fr: "Douce", ar: "ناعم" }, { fr: "Approcher", ar: "اقترب" }, { fr: "Ressembler", ar: "يشبه" },
+    { fr: "Avis, opinion", ar: "رأي" }, { fr: "Rare", ar: "نادر" }
+  ],
+  // Niveau 3
+  [
+    { fr: "La liberté", ar: "الحرية" }, { fr: "Conduire", ar: "يسوق" }, { fr: "Bruit", ar: "ضجيج" },
+    { fr: "Souvenir", ar: "ذكرى" }, { fr: "Laisser", ar: "ترك" }, { fr: "La paix", ar: "السلم" },
+    { fr: "L'espace", ar: "الفضاء" }, { fr: "L'air", ar: "الهواء" }, { fr: "Pur", ar: "نقي" },
+    { fr: "Souci", ar: "هم" }, { fr: "Plante", ar: "نبتة" }, { fr: "Surtout", ar: "خصوصا" },
+    { fr: "Intelligent", ar: "ذكي" }, { fr: "Hasard", ar: "مصادفة" }, { fr: "Réfléchir", ar: "يفكر" },
+    { fr: "Penser", ar: "يظن" }, { fr: "Croire", ar: "يعتقد" }, { fr: "Le vent", ar: "الريح" },
+    { fr: "Dormir", ar: "نام" }, { fr: "Tempête", ar: "عاصفة" }, { fr: "Le ciel", ar: "السماء" },
+    { fr: "Frapper", ar: "ضرب" }, { fr: "La nuit", ar: "الليل" }, { fr: "Dégâts", ar: "خسائر" },
+    { fr: "La peur", ar: "الخوف" }, { fr: "Facile", ar: "سهل" }, { fr: "Difficile", ar: "صعب" },
+    { fr: "Remplacer", ar: "عوض" }, { fr: "Vide", ar: "فارغ" }, { fr: "Plein", ar: "مليء" },
+    { fr: "Monter", ar: "يصعد" }, { fr: "Détester", ar: "يكره" }, { fr: "La santé", ar: "الصحة" },
+    { fr: "Jamais", ar: "أبدا" }, { fr: "Politesse", ar: "الاحترام" }, { fr: "Appeler", ar: "نادى" },
+    { fr: "Prendre", ar: "أخذ" }, { fr: "Sentiment", ar: "مشاعر" }, { fr: "Descendre", ar: "نزل" },
+    { fr: "La date", ar: "التاريخ" }, { fr: "Poser", ar: "وضع" }, { fr: "Avion", ar: "طائرة" },
+    { fr: "Jeune", ar: "شاب" }, { fr: "Rêve", ar: "حلم" }, { fr: "Comment ?", ar: "كيف" },
+    { fr: "Réussir", ar: "نجح" }, { fr: "Constater", ar: "لاحظ" }, { fr: "Changer", ar: "بدل" },
+    { fr: "La capitale", ar: "العاصمة" }, { fr: "La pluie", ar: "المطر" }, { fr: "Courage", ar: "شجاعة" },
+    { fr: "Solide", ar: "صلب" }, { fr: "Dur", ar: "قاسي" }, { fr: "Méchant", ar: "مشاكس" },
+    { fr: "Gentil", ar: "ظريف" }, { fr: "Propre", ar: "نظيف" }, { fr: "Habitude", ar: "عادة" }
+  ],
+  // Niveau 4
+  [
+    { fr: "Possible", ar: "ممكن" }, { fr: "Impossible", ar: "غير ممكن" }, { fr: "Problème", ar: "مشكلة" },
+    { fr: "Solution", ar: "حل" }, { fr: "Le cœur", ar: "قلب" }, { fr: "Vieux", ar: "عجوز" },
+    { fr: "Dire", ar: "قال" }, { fr: "Écrire", ar: "كتب" }, { fr: "L'âge", ar: "العمر" },
+    { fr: "Danger", ar: "خطر" }, { fr: "Dangereux", ar: "خطير" }, { fr: "Vendeur", ar: "بائع" },
+    { fr: "Expliquer", ar: "يشرح" }, { fr: "Le feu", ar: "النار" }, { fr: "Mourir", ar: "مات" },
+    { fr: "La mort", ar: "الموت" }, { fr: "Important", ar: "مهم" }, { fr: "Voyage", ar: "سفر" },
+    { fr: "Le désert", ar: "الصحراء" }, { fr: "Loin", ar: "بعيد" }, { fr: "Près", ar: "قريب" },
+    { fr: "Nager", ar: "سبح" }, { fr: "Pousser", ar: "دفع" }, { fr: "Début", ar: "بداية" },
+    { fr: "La fin", ar: "نهاية" }, { fr: "Demander", ar: "يطلب" }, { fr: "La colère", ar: "الغضب" },
+    { fr: "La joie", ar: "الفرحة" }, { fr: "Entre", ar: "بين" }, { fr: "Savoir", ar: "يعرف" },
+    { fr: "Gagner", ar: "ربح / كسب" }, { fr: "Perdre", ar: "خسر" }, { fr: "Fort", ar: "قوي" },
+    { fr: "Faible", ar: "ضعيف" }, { fr: "Moyen", ar: "متوسط" }, { fr: "Idée", ar: "فكرة" },
+    { fr: "Milieu", ar: "وسط" }, { fr: "Parler", ar: "تكلم" }, { fr: "Toucher", ar: "لمس" },
+    { fr: "Opération", ar: "عملية" }, { fr: "Promenade", ar: "جولة / رحلة" }, { fr: "Voir", ar: "شاف" },
+    { fr: "L'argent", ar: "مال" }, { fr: "Stupide", ar: "غبي" }, { fr: "Ici", ar: "هنا" },
+    { fr: "Là-bas", ar: "هناك" }, { fr: "Nuit", ar: "ليل" }, { fr: "Fatiguée", ar: "متعب" },
+    { fr: "La guerre", ar: "الحرب" }, { fr: "Silence", ar: "هدوء" }, { fr: "Le corps", ar: "جسم / جسد" },
+    { fr: "Tuer", ar: "قتل" }, { fr: "Long", ar: "طويل" }, { fr: "Court", ar: "قصير" }
+  ],
+  // Niveau 5
+  [
+    { fr: "Orphelin", ar: "يتيم" }, { fr: "Émigrer", ar: "هاجر" }, { fr: "Organiser", ar: "نظم" },
+    { fr: "Le crime", ar: "الجريمة" }, { fr: "La fête", ar: "عيد" }, { fr: "Droit", ar: "حق" },
+    { fr: "Devoir", ar: "واجب" }, { fr: "Modeste", ar: "متواضع" }, { fr: "Considérer", ar: "اعتبر" },
+    { fr: "La chaleur", ar: "حرارة، سخونة" }, { fr: "Refuser", ar: "رفض" }, { fr: "Accepter", ar: "قبل" },
+    { fr: "Pourtant", ar: "مع ذلك" }, { fr: "Partout", ar: "في كل مكان" }, { fr: "Super", ar: "ممتاز" },
+    { fr: "Pollution", ar: "تلوث" }, { fr: "La justice", ar: "العدالة" }, { fr: "Civilisation", ar: "الحضارة" },
+    { fr: "Le sol", ar: "التربة" }, { fr: "Arrêter", ar: "توقف" }, { fr: "Essayer", ar: "حاول" },
+    { fr: "Conseiller", ar: "نصح" }, { fr: "La culture", ar: "ثقافة" }, { fr: "Pendant", ar: "خلال، أثناء" },
+    { fr: "En dehors", ar: "خارج" }, { fr: "Handicapé", ar: "معاق" }, { fr: "Sans", ar: "بدون" },
+    { fr: "Surprise", ar: "مفاجأة" }, { fr: "Soin", ar: "عناية، اهتمام" }, { fr: "Lorsque", ar: "عندما" },
+    { fr: "Haïr", ar: "كره" }, { fr: "Sérieux", ar: "جدي" }, { fr: "Curieux", ar: "فضولي" },
+    { fr: "Hypocrite", ar: "منافق" }, { fr: "Montrer", ar: "أظهر، بين" }, { fr: "Obtenir", ar: "حصل على" },
+    { fr: "La chambre", ar: "غرفة" }, { fr: "Éviter", ar: "تجنب، ابتعد عن" }, { fr: "Malheur", ar: "مصيبة" },
+    { fr: "Le calme", ar: "هدوء" }, { fr: "Étrange", ar: "غريب" }, { fr: "Bizarre", ar: "عجيب" },
+    { fr: "Réaliser", ar: "حقق" }, { fr: "Timide", ar: "خجول" }, { fr: "Lent", ar: "بطيء" },
+    { fr: "Rapide", ar: "سريع" }, { fr: "Exprimer", ar: "عبر عن" }, { fr: "Nouveau", ar: "جديد" },
+    { fr: "Produire", ar: "أنتج" }, { fr: "Construire", ar: "بنى" }, { fr: "Récemment", ar: "مؤخرا" },
+    { fr: "Humains", ar: "بشر" }, { fr: "Mentir", ar: "كذب" }, { fr: "Tricher", ar: "غش" },
+    { fr: "Apporter", ar: "جلب، أتى ب" }, { fr: "Menacer", ar: "هدد" }, { fr: "Responsable", ar: "مسؤول" },
+    { fr: "Sale", ar: "متسخ" }, { fr: "Patience", ar: "صبر" }, { fr: "Retard", ar: "تأخر" },
+    { fr: "Scandale", ar: "فضيحة" }, { fr: "Dépasser", ar: "تجاوز" }, { fr: "Découvrir", ar: "اكتشف" },
+    { fr: "Exister", ar: "تواجد" }, { fr: "Ajouter", ar: "أضاف" }, { fr: "Information", ar: "معلومة" },
+    { fr: "Communication", ar: "تواصل" }, { fr: "Utile", ar: "نافع، مفيد" }, { fr: "La vérité", ar: "الحقيقة" },
+    { fr: "Mouvement", ar: "حركة" }, { fr: "Bouger", ar: "تحرك" }, { fr: "Différence", ar: "اختلاف" },
+    { fr: "Gratuit", ar: "مجاني" }, { fr: "Juste", ar: "فقط، صحيح" }, { fr: "Voisin", ar: "جار" },
+    { fr: "Fier", ar: "فخور" }, { fr: "Se moquer", ar: "يستهزئ" }, { fr: "Expérience", ar: "تجربة" },
+    { fr: "Gros", ar: "ضخم" }, { fr: "Remplir", ar: "ملأ" }, { fr: "Endroit", ar: "مكان" },
+    { fr: "Célèbre", ar: "مشهور" }, { fr: "La violence", ar: "العنف" }
+  ]
+];
+
+// --- 100 PHRASES POUR LE DÉFI FINAL ---
+const sentences = [
+  "La ville est grande et belle.",
+  "Le Maroc est un beau pays.",
+  "Nous habitons dans un village calme.",
+  "L'enfant lit une belle histoire.",
+  "Le professeur explique la leçon.",
+  "Les élèves écrivent la phrase.",
+  "Je marche dans le champ vert.",
+  "Ma sœur aime chanter et danser.",
+  "Il faut boire beaucoup d'eau.",
+  "Les enfants jouent dans le jardin.",
+  "Nous travaillons bien à l'école.",
+  "Le cheval court vite sur le sable.",
+  "Les amis visitent la belle région.",
+  "Aujourd'hui je vais à la plage.",
+  "Demain nous irons à la campagne.",
+  "Hier il a fait très froid.",
+  "Maintenant il fait très chaud.",
+  "Il faut respecter les vieux hommes.",
+  "Le bonheur est dans la famille.",
+  "La nature nous donne la vie.",
+  "En été nous aimons la mer.",
+  "L'agriculteur travaille dans son champ.",
+  "La femme achète des légumes frais.",
+  "Le vendeur ouvre son magasin tôt.",
+  "Il faut fermer la porte la nuit.",
+  "Le garçon cherche son stylo bleu.",
+  "Mon père aide toujours les pauvres.",
+  "Ce vieux livre est très précieux.",
+  "Nous avons fêté la grande cérémonie.",
+  "La petite fille rit avec joie.",
+  "Il ne faut jamais oublier ses devoirs.",
+  "La route vers la montagne est longue.",
+  "Le voyageur suit le bon chemin.",
+  "Le chat saute sur le mur.",
+  "Le départ du train est à midi.",
+  "Le père propose une bonne idée.",
+  "Il faut partir avant la nuit.",
+  "L'oiseau quitte son nid le matin.",
+  "Le petit garçon a peur du chien.",
+  "Grand-mère raconte une belle histoire.",
+  "Je veux pêcher dans la rivière.",
+  "Le pompier sauve la petite fille.",
+  "Il faut protéger la nature propre.",
+  "L'eau de la cascade est claire.",
+  "J'ai très soif après la course.",
+  "Nous avons faim à midi.",
+  "Le fils aide son père fatigué.",
+  "Les enfants rigolent dans la cour.",
+  "Il ne faut pas pleurer souvent.",
+  "La pluie commence à tomber fort.",
+  "La tempête est une grande catastrophe.",
+  "Le chien empêche le voleur d'entrer.",
+  "Le sage parle avec calme.",
+  "Le lion est un animal terrible.",
+  "Le garçon ramasse une pierre blanche.",
+  "Je sens une bonne odeur ici.",
+  "Il faut garder une bonne émotion.",
+  "Cette laine est très douce.",
+  "La liberté est très importante.",
+  "Mon père conduit sa voiture prudemment.",
+  "Il y a du bruit dans la rue.",
+  "Je garde un beau souvenir.",
+  "Tout le monde aime la paix.",
+  "L'air de la forêt est pur.",
+  "La plante a besoin de soleil.",
+  "Cet élève est très intelligent.",
+  "Il faut réfléchir avant de parler.",
+  "Le vent souffle très fort aujourd'hui.",
+  "L'enfant dort dans sa chambre.",
+  "Le ciel est plein d'étoiles.",
+  "La nuit est calme et froide.",
+  "Cet exercice est très facile.",
+  "Le problème est un peu difficile.",
+  "La bouteille est pleine d'eau.",
+  "Le verre est vide maintenant.",
+  "Il faut monter les escaliers lentement.",
+  "Le sport est bon pour la santé.",
+  "La politesse est une bonne habitude.",
+  "L'avion vole haut dans le ciel.",
+  "Le jeune homme a un grand rêve.",
+  "Il faut travailler pour réussir.",
+  "Rabat est la capitale du Maroc.",
+  "Le courage aide à vaincre la peur.",
+  "Cette table est solide et dure.",
+  "Mon voisin est très gentil.",
+  "La maison doit être toujours propre.",
+  "Chaque problème a une solution.",
+  "Le cœur bat très vite.",
+  "Le feu est un grand danger.",
+  "La lecture est très importante.",
+  "Le désert est loin de la mer.",
+  "La maison est près de l'école.",
+  "Le poisson nage dans l'eau.",
+  "La patience apporte la joie.",
+  "Il faut savoir dire la vérité.",
+  "Il ne faut jamais mentir ni tricher.",
+  "La pollution détruit notre belle planète.",
+  "La justice est utile pour tous.",
+  "Nous devons éviter toute violence.",
+  "Je suis fier de mon travail."
+];
+
+// --- TRADUCTION ARABE DES PHRASES ---
+const sentencesAr = [
+  "المدينة كبيرة وجميلة.",
+  "المغرب بلد جميل.",
+  "نسكن في قرية هادئة.",
+  "الطفل يقرأ قصة جميلة.",
+  "الأستاذ يشرح الدرس.",
+  "التلاميذ يكتبون الجملة.",
+  "أمشي في الحقل الأخضر.",
+  "أختي تحب الغناء والرقص.",
+  "يجب شرب الكثير من الماء.",
+  "الأطفال يلعبون في الحديقة.",
+  "نشتغل جيدا في المدرسة.",
+  "الحصان يجري بسرعة على الرمل.",
+  "الأصدقاء يزورون المنطقة الجميلة.",
+  "اليوم أذهب إلى الشاطئ.",
+  "غدا سنذهب إلى القرية.",
+  "البارحة كان الجو باردا جدا.",
+  "الآن الجو حار جدا.",
+  "يجب احترام الشيوخ.",
+  "السعادة في العائلة.",
+  "الطبيعة تمنحنا الحياة.",
+  "في الصيف نحب البحر.",
+  "الفلاح يعمل في حقله.",
+  "المرأة تشتري خضرا طرية.",
+  "البائع يفتح متجره باكرا.",
+  "يجب إغلاق الباب ليلا.",
+  "الولد يبحث عن قلمه الأزرق.",
+  "أبي يساعد الفقراء دائما.",
+  "هذا الكتاب القديم ثمين جدا.",
+  "احتفلنا بالحفل الكبير.",
+  "الطفلة الصغيرة تضحك بفرح.",
+  "لا ينبغي أبدا نسيان واجباته.",
+  "الطريق نحو الجبل طويل.",
+  "المسافر يتبع الطريق الصحيح.",
+  "القط يقفز على الحائط.",
+  "انطلاق القطار عند الزوال.",
+  "الأب يقترح فكرة جيدة.",
+  "يجب الانطلاق قبل الليل.",
+  "العصفور يغادر عشه في الصباح.",
+  "الولد الصغير يخاف من الكلب.",
+  "الجدة تحكي قصة جميلة.",
+  "أريد الصيد في الوادي.",
+  "رجل الإطفاء ينقذ الطفلة الصغيرة.",
+  "يجب حماية الطبيعة النظيفة.",
+  "ماء الشلال صافٍ.",
+  "أنا عطشان جدا بعد الجري.",
+  "نحن جائعون عند الزوال.",
+  "الابن يساعد أباه المتعب.",
+  "الأطفال يمزحون في الساحة.",
+  "لا ينبغي البكاء كثيرا.",
+  "المطر يبدأ في النزول بغزارة.",
+  "العاصفة كارثة كبيرة.",
+  "الكلب يمنع اللص من الدخول.",
+  "الحكيم يتكلم بهدوء.",
+  "الأسد حيوان مخيف.",
+  "الولد يلتقط حجرة بيضاء.",
+  "أشم رائحة طيبة هنا.",
+  "يجب الحفاظ على إحساس جميل.",
+  "هذا الصوف ناعم جدا.",
+  "الحرية مهمة جدا.",
+  "أبي يسوق سيارته بحذر.",
+  "هناك ضجيج في الشارع.",
+  "أحتفظ بذكرى جميلة.",
+  "الجميع يحب السلم.",
+  "هواء الغابة نقي.",
+  "النبتة تحتاج إلى الشمس.",
+  "هذا التلميذ ذكي جدا.",
+  "يجب التفكير قبل الكلام.",
+  "الريح تهب بقوة اليوم.",
+  "الطفل ينام في غرفته.",
+  "السماء مليئة بالنجوم.",
+  "الليل هادئ وبارد.",
+  "هذا التمرين سهل جدا.",
+  "المشكلة صعبة قليلا.",
+  "القنينة مليئة بالماء.",
+  "الكأس فارغ الآن.",
+  "يجب صعود الدرج ببطء.",
+  "الرياضة مفيدة للصحة.",
+  "الاحترام عادة حسنة.",
+  "الطائرة تحلق عاليا في السماء.",
+  "الشاب لديه حلم كبير.",
+  "يجب العمل من أجل النجاح.",
+  "الرباط هي عاصمة المغرب.",
+  "الشجاعة تساعد على التغلب على الخوف.",
+  "هذه الطاولة صلبة وقاسية.",
+  "جاري ظريف جدا.",
+  "يجب أن يكون البيت نظيفا دائما.",
+  "لكل مشكلة حل.",
+  "القلب ينبض بسرعة كبيرة.",
+  "النار خطر كبير.",
+  "القراءة مهمة جدا.",
+  "الصحراء بعيدة عن البحر.",
+  "البيت قريب من المدرسة.",
+  "السمكة تسبح في الماء.",
+  "الصبر يجلب الفرحة.",
+  "يجب أن نعرف قول الحقيقة.",
+  "لا ينبغي أبدا الكذب ولا الغش.",
+  "التلوث يدمر كوكبنا الجميل.",
+  "العدالة مفيدة للجميع.",
+  "يجب أن نتجنب كل عنف.",
+  "أنا فخور بعملي."
+];
+
+let currentLevel = 0;
+let score = 0;
+let streak = 0;
+let currentAnswer = "";
+let orderIndex = 0;
+
+function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5); }
+
+const SCREENS = ["name-screen", "avatar-screen", "start-screen", "quiz-screen", "order-screen", "win-screen",
+  "level-screen", "race-screen", "match-screen", "time-screen", "archery-screen", "result-screen"];
+
+function showScreen(id) {
+  SCREENS.forEach(s => {
+    document.getElementById(s).classList.add("hidden");
+  });
+  document.getElementById(id).classList.remove("hidden");
+  if (id === "start-screen") refreshHome();
+}
+
+function goHome() {
+  clearTimeout(orderTimer);
+  stopGames();
+  try { if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch (e) {}
+  showScreen("start-screen");
+}
+
+// --- PRÉNOM DU JOUEUR ---
+let playerName = "";
+function getSavedName() { try { return localStorage.getItem("playerName") || ""; } catch (e) { return ""; } }
+function setSavedName(n) { try { localStorage.setItem("playerName", n); } catch (e) {} }
+function applyName() {
+  document.querySelectorAll(".pname").forEach(el => el.textContent = playerName || "champion");
+}
+function saveName() {
+  const input = document.getElementById("name-input");
+  const v = input.value.trim();
+  if (!v) { input.focus(); return; }
+  playerName = v;
+  setSavedName(v);
+  applyName();
+  afterName();
+}
+function changeName() {
+  document.getElementById("name-input").value = playerName;
+  showScreen("name-screen");
+}
+
+// --- STOCKAGE (par prénom) ---
+function userKey(k) { return k + "_" + (playerName || "").toLowerCase(); }
+function loadJSON(k, def) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch (e) { return def; } }
+function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+// --- VOIX (prononciation française) ---
+let voiceOn = loadJSON("voiceOn", true);
+let curFrToAr = true;
+function speakFr(text) {
+  if (!voiceOn || !("speechSynthesis" in window)) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "fr-FR";
+    u.rate = 0.85;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+function speakCurrent() { if (currentItem) speakFr(currentItem.fr); }
+function updateSpeakBtn(answered) {
+  const show = voiceOn && "speechSynthesis" in window && (answered || curFrToAr);
+  document.getElementById("speak-btn").classList.toggle("hidden", !show);
+}
+function updateVoiceBtn() {
+  document.getElementById("voice-btn").textContent = voiceOn ? "🔊 Voix : activée · الصوت: مفعّل" : "🔇 Voix : coupée · الصوت: متوقف";
+}
+function toggleVoice() {
+  voiceOn = !voiceOn;
+  saveJSON("voiceOn", voiceOn);
+  updateVoiceBtn();
+}
+
+// --- PROGRESSION ET ERREURS (sauvegardées dans le navigateur) ---
+function getProgress() { return loadJSON(userKey("progress"), null); }
+function progressRank(p) { return !p ? -1 : (p.mode === "order" ? 100 + p.orderIndex : p.level); }
+function saveProgress(p) { if (progressRank(p) > progressRank(getProgress())) saveJSON(userKey("progress"), p); }
+function continueGame() {
+  const p = getProgress();
+  if (!p) return;
+  if (p.mode === "order") startOrderGame(p.orderIndex); else startQuiz(p.level);
+}
+
+function getMistakes() { return loadJSON(userKey("mistakes"), {}); }
+function addMistake(item, lvl) {
+  const m = getMistakes();
+  m[lvl + "|" + item.fr] = { fr: item.fr, ar: item.ar, lvl: lvl };
+  saveJSON(userKey("mistakes"), m);
+}
+function removeMistake(item, lvl) {
+  const m = getMistakes();
+  delete m[lvl + "|" + item.fr];
+  saveJSON(userKey("mistakes"), m);
+}
+
+function refreshHome() {
+  const p = getProgress();
+  const cb = document.getElementById("continue-btn");
+  if (p && progressRank(p) > 0) {
+    cb.textContent = p.mode === "order"
+      ? `▶️ Continuer : Phrase ${p.orderIndex + 1} · متابعة: الجملة ${p.orderIndex + 1}`
+      : `▶️ Continuer : Niveau ${p.level + 1} · متابعة: المستوى ${p.level + 1}`;
+    cb.classList.remove("hidden");
+  } else {
+    cb.classList.add("hidden");
+  }
+  const n = Object.keys(getMistakes()).length;
+  document.getElementById("review-btn").textContent = `🔁 Révision des erreurs (${n}) · مراجعة الأخطاء (${n})`;
+  updateVoiceBtn();
+  avatarSay(`Que veux-tu faire, ${playerName} ? · ماذا تريد أن تفعل؟`);
+}
+
+// --- MODES : DÉFI (5 bonnes réponses), ENTRAÎNEMENT LIBRE, RÉVISION ---
+const WIN_SCORE = 5;
+let practiceMode = false;
+let reviewMode = false;
+let queue = [];
+let levelTotal = 0;
+let currentItem = null;
+let currentLvl = 0;
+
+function startQuiz(lvl) {
+  practiceMode = false;
+  reviewMode = false;
+  currentLevel = lvl;
+  score = 0;
+  streak = 0;
+  showScreen("quiz-screen");
+  updateQuizUI();
+  nextQuestion();
+}
+
+function loadPracticeLevel() {
+  queue = shuffle(levels[currentLevel].map(it => ({ fr: it.fr, ar: it.ar, lvl: currentLevel })));
+  levelTotal = queue.length;
+  streak = 0;
+}
+
+function startPractice(lvl) {
+  practiceMode = true;
+  reviewMode = false;
+  currentLevel = lvl;
+  loadPracticeLevel();
+  showScreen("quiz-screen");
+  updateQuizUI();
+  nextQuestion();
+}
+
+function startReview() {
+  const items = Object.values(getMistakes());
+  if (items.length === 0) {
+    alert(`Aucune erreur à réviser, ${playerName} ! 👏\nلا توجد أخطاء للمراجعة يا ${playerName}!`);
+    return;
+  }
+  practiceMode = true;
+  reviewMode = true;
+  queue = shuffle(items);
+  levelTotal = queue.length;
+  streak = 0;
+  showScreen("quiz-screen");
+  updateQuizUI();
+  nextQuestion();
+}
+
+function updateQuizUI() {
+  const lv = currentLevel + 1;
+  document.getElementById("stage-text").textContent = reviewMode
+    ? "🔁 Révision · مراجعة"
+    : (practiceMode ? "🏋️ " : "") + `Niveau ${lv} / 5 · المستوى ${lv}`;
+  document.getElementById("streak-text").textContent = `⭐ Série : ${streak}`;
+  if (practiceMode) {
+    document.getElementById("score-text").textContent = `Restants : ${queue.length} · المتبقي`;
+    document.getElementById("progress-fill").style.width = `${levelTotal ? ((levelTotal - queue.length) / levelTotal) * 100 : 0}%`;
+  } else {
+    document.getElementById("score-text").textContent = `Score : ${score} / ${WIN_SCORE}`;
+    document.getElementById("progress-fill").style.width = `${Math.min(score / WIN_SCORE * 100, 100)}%`;
+  }
+}
+
+function nextQuestion() {
+  if (practiceMode) {
+    if (queue.length === 0) {
+      soundWin();
+      if (reviewMode) {
+        alert(`🎉 Bravo ${playerName} ! Révision terminée !\nمرحى يا ${playerName}! انتهت المراجعة`);
+        goHome();
+        return;
+      }
+      const done = currentLevel + 1;
+      currentLevel++;
+      if (currentLevel >= levels.length) {
+        showScreen("win-screen");
+        return;
+      }
+      alert(`✅ Niveau ${done} terminé, ${playerName} ! On passe au Niveau ${currentLevel + 1}.\nأنهيت المستوى ${done} يا ${playerName}! ننتقل إلى المستوى ${currentLevel + 1}`);
+      loadPracticeLevel();
+    }
+  } else if (score >= WIN_SCORE) {
+    currentLevel++;
+    score = 0;
+    streak = 0;
+    if (currentLevel >= levels.length) {
+      soundWin();
+      startOrderGame();
+      return;
+    }
+    soundWin();
+    saveProgress({ mode: "quiz", level: currentLevel });
+    alert(`🎉 Bravo ${playerName} ! Tu passes au Niveau ${currentLevel + 1} !\nمرحى يا ${playerName}! انتقلت إلى المستوى ${currentLevel + 1}`);
+  }
+  updateQuizUI();
+  document.getElementById("quiz-feedback").textContent = "";
+  document.getElementById("next-q-btn").classList.add("hidden");
+
+  let item, pool;
+  if (practiceMode) {
+    item = queue[0];
+    currentLvl = item.lvl;
+    pool = levels[currentLvl];
+  } else {
+    currentLvl = currentLevel;
+    pool = levels[currentLvl];
+    item = pool[Math.floor(Math.random() * pool.length)];
+  }
+  currentItem = item;
+  const frToAr = Math.random() < 0.5;
+  curFrToAr = frToAr;
+  updateSpeakBtn(false);
+
+  document.getElementById("dir-pill").textContent = frToAr ? "Français ➔ Arabe" : "Arabe ➔ Français";
+  document.getElementById("word-target").textContent = frToAr ? item.fr : item.ar;
+  currentAnswer = frToAr ? item.ar : item.fr;
+
+  const opts = [currentAnswer];
+  while (opts.length < 5) {
+    const r = pool[Math.floor(Math.random() * pool.length)];
+    const v = frToAr ? r.ar : r.fr;
+    if (!opts.includes(v)) opts.push(v);
+  }
+
+  const list = document.getElementById("options-list");
+  list.innerHTML = "";
+  shuffle(opts).forEach(opt => {
+    const btn = document.createElement("button");
+    btn.className = "opt-btn";
+    btn.textContent = opt;
+    btn.onclick = () => selectOption(btn, opt);
+    list.appendChild(btn);
+  });
+}
+
+function selectOption(btn, val) {
+  const btns = document.querySelectorAll(".opt-btn");
+  btns.forEach(b => b.disabled = true);
+  const fb = document.getElementById("quiz-feedback");
+
+  if (val === currentAnswer) {
+    soundWin();
+    btn.classList.add("correct");
+    streak++;
+    fb.style.color = "#00b894";
+    avatarReact("happy");
+    if (reviewMode) removeMistake(currentItem, currentLvl);
+    if (practiceMode) {
+      queue.shift();
+      fb.textContent = queue.length === 0 ? `🌟 Bravo ${playerName} ! Terminé !` : `🌟 Bravo ${playerName} !`;
+    } else {
+      score = Math.min(WIN_SCORE, score + 1);
+      fb.textContent = `🌟 Bravo ${playerName} ! +1 point !`;
+    }
+  } else {
+    soundFail();
+    btn.classList.add("wrong");
+    streak = 0;
+    addMistake(currentItem, currentLvl);
+    avatarReact("sad");
+    if (practiceMode) queue.push(queue.shift());
+    fb.style.color = "#d63031";
+    fb.textContent = `❌ Oups ${playerName} ! La bonne réponse était : ${currentAnswer}` + (practiceMode ? " (on le reverra !)" : "");
+    btns.forEach(b => { if (b.textContent === currentAnswer) b.classList.add("correct"); });
+  }
+  updateQuizUI();
+  updateSpeakBtn(true);
+  speakFr(currentItem.fr);
+  document.getElementById("next-q-btn").classList.remove("hidden");
+}
+
+// --- LOGIQUE DES 100 PHRASES ---
+let orderTimer = null;
+function startOrderGame(idx) {
+  orderIndex = idx || 0;
+  showScreen("order-screen");
+  loadSentence();
+}
+
+function loadSentence() {
+  clearTimeout(orderTimer);
+  document.getElementById("order-counter").textContent = `Phrase ${orderIndex + 1} / ${sentences.length} · الجملة ${orderIndex + 1}`;
+  document.getElementById("order-progress-fill").style.width = `${((orderIndex + 1) / sentences.length) * 100}%`;
+  saveProgress({ mode: "order", orderIndex: orderIndex });
+  document.getElementById("order-feedback").textContent = "";
+  document.getElementById("ar-sentence").textContent = sentencesAr[orderIndex];
+
+  const ansZone = document.getElementById("answer-zone");
+  const bankZone = document.getElementById("bank-zone");
+  ansZone.innerHTML = "";
+  bankZone.innerHTML = "";
+
+  const words = sentences[orderIndex].split(" ");
+  shuffle(words).forEach(w => {
+    const chip = document.createElement("span");
+    chip.className = "word-chip";
+    chip.textContent = w;
+    chip.onclick = () => {
+      if (chip.parentElement === bankZone) {
+        chip.classList.add("placed");
+        ansZone.appendChild(chip);
+      } else {
+        chip.classList.remove("placed");
+        bankZone.appendChild(chip);
+      }
+    };
+    bankZone.appendChild(chip);
+  });
+}
+
+function resetSentence() { loadSentence(); }
+
+function skipSentence() {
+  orderIndex++;
+  if (orderIndex >= sentences.length) showScreen("win-screen");
+  else loadSentence();
+}
+
+function checkSentence() {
+  const userStr = Array.from(document.getElementById("answer-zone").children).map(c => c.textContent).join(" ");
+  const targetStr = sentences[orderIndex];
+  const fb = document.getElementById("order-feedback");
+
+  if (userStr === targetStr) {
+    soundWin();
+    fb.style.color = "#00b894";
+    fb.textContent = `🎉 Parfait ${playerName} ! Phrase correcte !`;
+    avatarReact("happy");
+    speakFr(targetStr);
+    clearTimeout(orderTimer);
+    orderTimer = setTimeout(() => {
+      orderIndex++;
+      if (orderIndex >= sentences.length) showScreen("win-screen");
+      else loadSentence();
+    }, voiceOn ? 2600 : 900);
+  } else {
+    soundFail();
+    fb.style.color = "#d63031";
+    avatarReact("sad");
+    fb.textContent = `Pas encore correct, ${playerName}. Essaie encore !`;
+  }
+}
+
+// --- PERSONNAGE ---
+const AVATARS = [
+  { e: "🦁", fr: "Léo le lion", ar: "ليو الأسد" },
+  { e: "👽", fr: "Zorg l'extraterrestre", ar: "زورغ الفضائي" },
+  { e: "🦸", fr: "Super-héros", ar: "البطل الخارق" },
+  { e: "🐼", fr: "Pandi le panda", ar: "باندي الباندا" },
+  { e: "🦊", fr: "Roux le renard", ar: "روكس الثعلب" },
+  { e: "🤖", fr: "Robi le robot", ar: "روبي الروبوت" }
+];
+let avatarIdx = -1;
+const HAPPY = [["Bravo", "مرحى"], ["Super", "رائع"], ["Excellent", "ممتاز"], ["Génial", "عبقري"], ["Tu es fort(e)", "أنت قوي"]];
+const SAD = [["Courage", "شجاعة"], ["Ce n'est pas grave", "لا بأس"], ["Essaie encore", "حاول من جديد"], ["Tu vas y arriver", "ستنجح"]];
+
+function initAvatarSlots() {
+  document.querySelectorAll(".avatar-slot").forEach(sl => {
+    sl.innerHTML = '<span class="av-emoji"></span><span class="av-bubble"></span>';
+  });
+}
+function buildAvatarGrid() {
+  const grid = document.getElementById("avatar-grid");
+  grid.innerHTML = "";
+  AVATARS.forEach((a, i) => {
+    const b = document.createElement("button");
+    b.className = "btn-fun avatar-btn";
+    b.innerHTML = '<span style="font-size:2.2rem">' + a.e + '</span><br>' + a.fr + '<br><small>' + a.ar + '</small>';
+    b.onclick = () => chooseAvatar(i);
+    grid.appendChild(b);
+  });
+}
+function applyAvatar() {
+  const e = avatarIdx >= 0 ? AVATARS[avatarIdx].e : "🙂";
+  document.querySelectorAll(".av-emoji").forEach(el => el.textContent = e);
+}
+function avatarSay(text, kind) {
+  document.querySelectorAll(".av-bubble").forEach(b => b.textContent = text);
+  document.querySelectorAll(".av-emoji").forEach(el => {
+    el.classList.remove("av-happy", "av-sad");
+    void el.offsetWidth;
+    if (kind) el.classList.add(kind === "happy" ? "av-happy" : "av-sad");
+  });
+}
+function avatarReact(kind) {
+  const list = kind === "happy" ? HAPPY : SAD;
+  const m = list[Math.floor(Math.random() * list.length)];
+  avatarSay(`${m[0]}, ${playerName} ! · ${m[1]}`, kind);
+}
+function chooseAvatar(i) {
+  avatarIdx = i;
+  saveJSON(userKey("avatar"), i);
+  applyAvatar();
+  showScreen("start-screen");
+  avatarSay(`Salut ${playerName}, je suis ${AVATARS[i].fr} ! · ${AVATARS[i].ar}`, "happy");
+}
+function changeAvatar() { showScreen("avatar-screen"); }
+function afterName() {
+  const v = loadJSON(userKey("avatar"), null);
+  avatarIdx = (v === null) ? -1 : v;
+  applyAvatar();
+  showScreen(avatarIdx < 0 ? "avatar-screen" : "start-screen");
+}
+
+// --- OUTILS POUR LES MINI-JEUX ---
+const GAME_NAMES = {
+  race: "🚀 Course de mots · سباق الكلمات",
+  match: "🃏 Paires · الأزواج",
+  time: "⏱ Chrono 60 s · تحدي 60 ثانية",
+  archery: "🏹 Tir à l'arc · إصابة الأهداف"
+};
+let lastGame = null;
+let raceTimer = null, raceNextT = null, matchTimer = null, timeTimer = null, timeNextT = null;
+function stopGames() {
+  clearInterval(raceTimer); clearTimeout(raceNextT); clearTimeout(matchTimer);
+  clearInterval(timeTimer); clearTimeout(timeNextT);
+}
+function gamePool(lvl) {
+  const idxs = lvl < 0 ? [0, 1, 2, 3, 4] : [lvl];
+  return idxs.flatMap(l => levels[l].map(it => ({ fr: it.fr, ar: it.ar, lvl: l })));
+}
+function makeOptions(item, pool, frToAr, count) {
+  const answer = frToAr ? item.ar : item.fr;
+  const opts = [answer];
+  let guard = 0;
+  while (opts.length < count && guard++ < 1000) {
+    const r = pool[Math.floor(Math.random() * pool.length)];
+    if (r.fr === item.fr || r.ar === item.ar) continue;
+    const v = frToAr ? r.ar : r.fr;
+    if (!opts.includes(v)) opts.push(v);
+  }
+  return shuffle(opts);
+}
+function pickLevel(kind) {
+  document.getElementById("level-title").textContent = GAME_NAMES[kind];
+  const grid = document.getElementById("level-grid");
+  grid.innerHTML = "";
+  for (let i = 0; i < 5; i++) {
+    const b = document.createElement("button");
+    b.className = "btn-fun";
+    b.textContent = `Niveau ${i + 1} · المستوى ${i + 1}`;
+    b.onclick = () => launchGame(kind, i);
+    grid.appendChild(b);
+  }
+  const all = document.createElement("button");
+  all.className = "btn-fun btn-green";
+  all.textContent = "🌍 Tous les niveaux · كل المستويات";
+  all.onclick = () => launchGame(kind, -1);
+  grid.appendChild(all);
+  showScreen("level-screen");
+}
+function launchGame(kind, lvl) {
+  if (kind === "archery") startArchery(lvl);
+  else if (kind === "race") startRace(lvl);
+  else if (kind === "match") startMatch(lvl);
+  else startTime(lvl);
+}
+function replayGame() { if (lastGame) launchGame(lastGame.kind, lastGame.lvl); }
+function showResult(title, text, good) {
+  stopGames();
+  document.getElementById("result-title").textContent = title;
+  document.getElementById("result-text").textContent = text;
+  showScreen("result-screen");
+  soundWin();
+  avatarReact(good ? "happy" : "sad");
+}
+function starsFor(ratio) { return ratio >= 0.85 ? "⭐⭐⭐" : (ratio >= 0.6 ? "⭐⭐" : "⭐"); }
+
+// --- MINI-JEU : TIR À L'ARC ---
+let archery = null;
+function startArchery(lvl) {
+  stopGames();
+  lastGame = { kind: "archery", lvl: lvl };
+  const pool = gamePool(lvl);
+  archery = { pool, words: shuffle(pool).slice(0, 10), idx: 0, score: 0, locked: false, item: null, answer: "" };
+  showScreen("archery-screen");
+  avatarSay(`Vise juste, ${playerName} ! · صوب جيدا`, "happy");
+  archeryNext();
+}
+function archeryNext() {
+  if (archery.idx >= archery.words.length) {
+    const ratio = archery.score / archery.words.length;
+    showResult("🏹 Défi terminé ! · انتهى التحدي", `${archery.score} / ${archery.words.length} · ${starsFor(ratio)}`, ratio >= .6);
+    return;
+  }
+  const item = archery.words[archery.idx];
+  const frToAr = Math.random() < .5;
+  archery.item = item;
+  archery.answer = frToAr ? item.ar : item.fr;
+  archery.locked = false;
+  document.getElementById("archery-count").textContent = `${archery.idx + 1} / ${archery.words.length}`;
+  document.getElementById("archery-score").textContent = `⭐ ${archery.score}`;
+  document.getElementById("archery-dir").textContent = frToAr ? "Français ➔ Arabe" : "Arabe ➔ Français";
+  document.getElementById("archery-word").textContent = frToAr ? item.fr : item.ar;
+  document.getElementById("archery-feedback").textContent = "";
+  document.getElementById("archery-launch").textContent = "🏹";
+  const targets = document.getElementById("archery-targets");
+  targets.innerHTML = "";
+  makeOptions(item, archery.pool, frToAr, 4).forEach(opt => {
+    const b = document.createElement("button");
+    b.className = "target-btn";
+    b.textContent = opt;
+    b.onclick = () => archeryShoot(b, opt);
+    targets.appendChild(b);
+  });
+}
+function archeryShoot(btn, value) {
+  if (!archery || archery.locked) return;
+  archery.locked = true;
+  const ok = value === archery.answer;
+  const launch = document.getElementById("archery-launch");
+  launch.innerHTML = '<span class="arrow-flight">➶ 🏹</span>';
+  Array.from(document.getElementById("archery-targets").children).forEach(b => b.disabled = true);
+  const fb = document.getElementById("archery-feedback");
+  if (ok) {
+    archery.score++;
+    btn.classList.add("hit");
+    fb.style.color = "#00b894";
+    fb.textContent = `🎯 Bravo ${playerName} ! Tu es fort ! · أنت قوي!`;
+    avatarReact("happy");
+    soundWin();
+    // Encouragement vocal + applaudissements synthétisés, sans fichier externe.
+    if (voiceOn && "speechSynthesis" in window) {
+      try { const u = new SpeechSynthesisUtterance("Bravo ! Tu es fort ! Excellent !"); u.lang = "fr-FR"; u.rate = .9; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch(e) {}
+    }
+    setTimeout(() => { playTone(880,"triangle",.08); playTone(1046,"triangle",.1); }, 180);
+  } else {
+    btn.classList.add("wrong");
+    addMistake(archery.item, archery.item.lvl);
+    fb.style.color = "#d63031";
+    fb.textContent = `Essaie encore ! La bonne cible : ${archery.answer} · حاول مجددا`;
+    avatarReact("sad");
+    soundFail();
+    Array.from(document.getElementById("archery-targets").children).forEach(b => { if (b.textContent === archery.answer) b.classList.add("hit"); });
+  }
+  document.getElementById("archery-score").textContent = `⭐ ${archery.score}`;
+  archery.idx++;
+  raceNextT = setTimeout(archeryNext, ok ? 1250 : 1900);
+}
+
+// --- MINI-JEU 1 : COURSE DE MOTS ---
+const RACE_WORDS = 15;
+const RACE_TRAVEL = 158;
+let race = null;
+
+function startRace(lvl) {
+  stopGames();
+  lastGame = { kind: "race", lvl: lvl };
+  const pool = gamePool(lvl);
+  race = { pool: pool, words: shuffle(pool).slice(0, RACE_WORDS), idx: 0, score: 0, y: 0, seconds: 9, locked: false, item: null, answer: "" };
+  showScreen("race-screen");
+  avatarSay(`C'est parti, ${playerName} ! · هيا بنا`, "happy");
+  raceNextWord();
+}
+function raceNextWord() {
+  if (race.idx >= race.words.length) { endRace(); return; }
+  const item = race.words[race.idx];
+  const frToAr = Math.random() < 0.5;
+  race.item = item;
+  race.answer = frToAr ? item.ar : item.fr;
+  race.locked = false;
+  race.y = 0;
+  race.seconds = Math.max(5, 9 - race.idx * 0.25);
+  document.getElementById("race-info").textContent = `Mot ${race.idx + 1} / ${race.words.length}`;
+  document.getElementById("race-score").textContent = `✅ ${race.score}`;
+  document.getElementById("race-feedback").textContent = "";
+  const fw = document.getElementById("falling-word");
+  fw.textContent = frToAr ? item.fr : item.ar;
+  fw.style.top = "0px";
+  const list = document.getElementById("race-options");
+  list.innerHTML = "";
+  makeOptions(item, race.pool, frToAr, 4).forEach(opt => {
+    const btn = document.createElement("button");
+    btn.className = "opt-btn";
+    btn.textContent = opt;
+    btn.onclick = () => raceAnswer(btn, opt);
+    list.appendChild(btn);
+  });
+  clearInterval(raceTimer);
+  raceTimer = setInterval(raceTick, 50);
+}
+function raceTick() {
+  if (!race || race.locked) return;
+  race.y += 100 / (race.seconds * 20);
+  document.getElementById("falling-word").style.top = (Math.min(race.y, 100) / 100 * RACE_TRAVEL) + "px";
+  if (race.y >= 100) raceResolve(null, null);
+}
+function raceAnswer(btn, val) { if (race && !race.locked) raceResolve(btn, val); }
+function raceResolve(btn, val) {
+  race.locked = true;
+  clearInterval(raceTimer);
+  const ok = btn !== null && val === race.answer;
+  const btns = Array.from(document.getElementById("race-options").children);
+  btns.forEach(b => { b.disabled = true; if (b.textContent === race.answer) b.classList.add("correct"); });
+  const fb = document.getElementById("race-feedback");
+  if (ok) {
+    race.score++;
+    fb.style.color = "#00b894";
+    fb.textContent = "🌟 " + race.item.fr + " = " + race.item.ar;
+    avatarReact("happy");
+    soundWin();
+  } else {
+    addMistake(race.item, race.item.lvl);
+    if (btn) btn.classList.add("wrong");
+    fb.style.color = "#d63031";
+    fb.textContent = (btn ? "❌ " : "⏰ ") + race.item.fr + " = " + race.item.ar;
+    avatarReact("sad");
+    soundFail();
+  }
+  document.getElementById("race-score").textContent = `✅ ${race.score}`;
+  race.idx++;
+  raceNextT = setTimeout(raceNextWord, ok ? 800 : 1600);
+}
+function endRace() {
+  const ratio = race.score / race.words.length;
+  showResult("🚀 Course terminée ! · انتهى السباق",
+    `${race.score} / ${race.words.length} · ${starsFor(ratio)}`, ratio >= 0.6);
+}
+
+// --- MINI-JEU 2 : PAIRES ---
+const MATCH_PAIRS = 6;
+let mg = null;
+
+function startMatch(lvl) {
+  stopGames();
+  lastGame = { kind: "match", lvl: lvl };
+  const pool = gamePool(lvl);
+  const items = [];
+  shuffle(pool).forEach(it => {
+    if (items.length < MATCH_PAIRS && !items.some(x => x.fr === it.fr || x.ar === it.ar)) items.push(it);
+  });
+  const cards = [];
+  items.forEach((it, i) => {
+    cards.push({ key: i, text: it.fr, open: false, done: false, el: null });
+    cards.push({ key: i, text: it.ar, open: false, done: false, el: null });
+  });
+  mg = { items: items, cards: shuffle(cards), first: null, locked: false, moves: 0, found: 0 };
+  const grid = document.getElementById("match-grid");
+  grid.innerHTML = "";
+  mg.cards.forEach((c, i) => {
+    const b = document.createElement("button");
+    b.className = "mcard";
+    b.textContent = "❓";
+    b.onclick = () => flipCard(i);
+    c.el = b;
+    grid.appendChild(b);
+  });
+  updateMatchUI();
+  showScreen("match-screen");
+  avatarSay(`À toi de jouer, ${playerName} ! · دورك الآن`, "happy");
+}
+function updateMatchUI() {
+  document.getElementById("match-moves").textContent = `Coups : ${mg.moves}`;
+  document.getElementById("match-found").textContent = `${mg.found} / ${mg.items.length}`;
+}
+function flipCard(i) {
+  const c = mg.cards[i];
+  if (mg.locked || c.open || c.done) return;
+  c.open = true;
+  c.el.textContent = c.text;
+  c.el.classList.add("open");
+  if (mg.first === null) { mg.first = i; return; }
+  const a = mg.cards[mg.first];
+  mg.first = null;
+  mg.moves++;
+  if (a.key === c.key) {
+    a.done = c.done = true;
+    a.el.classList.remove("open"); a.el.classList.add("done");
+    c.el.classList.remove("open"); c.el.classList.add("done");
+    mg.found++;
+    soundWin();
+    speakFr(mg.items[c.key].fr);
+    avatarReact("happy");
+    updateMatchUI();
+    if (mg.found === mg.items.length) matchTimer = setTimeout(endMatch, 1200);
+  } else {
+    mg.locked = true;
+    updateMatchUI();
+    avatarSay(`Presque, ${playerName} ! · تقريبا`, "sad");
+    matchTimer = setTimeout(() => {
+      [a, c].forEach(x => { x.open = false; x.el.textContent = "❓"; x.el.classList.remove("open"); });
+      mg.locked = false;
+    }, 900);
+  }
+}
+function endMatch() {
+  const stars = mg.moves <= 9 ? "⭐⭐⭐" : (mg.moves <= 14 ? "⭐⭐" : "⭐");
+  showResult("🃏 Bravo ! · أحسنت", `${mg.moves} coups · ${mg.moves} حركة · ${stars}`, true);
+}
+
+// --- MINI-JEU 3 : CHRONO 60 s ---
+const TIME_TOTAL = 60;
+let tg = null;
+
+function startTime(lvl) {
+  stopGames();
+  lastGame = { kind: "time", lvl: lvl };
+  tg = { pool: gamePool(lvl), lvl: lvl, left: TIME_TOTAL, score: 0, locked: false, item: null, answer: "" };
+  showScreen("time-screen");
+  avatarSay(`Prêt(e), ${playerName} ? Go ! · هيا`, "happy");
+  updateTimeUI();
+  timeNextQ();
+  clearInterval(timeTimer);
+  timeTimer = setInterval(timeTick, 1000);
+}
+function updateTimeUI() {
+  document.getElementById("time-left").textContent = `${tg.left} s`;
+  document.getElementById("time-score").textContent = `✅ ${tg.score}`;
+  document.getElementById("time-fill").style.width = `${tg.left / TIME_TOTAL * 100}%`;
+}
+function timeTick() {
+  tg.left--;
+  updateTimeUI();
+  if (tg.left <= 0) endTime();
+}
+function timeNextQ() {
+  const item = tg.pool[Math.floor(Math.random() * tg.pool.length)];
+  const frToAr = Math.random() < 0.5;
+  tg.item = item;
+  tg.answer = frToAr ? item.ar : item.fr;
+  tg.locked = false;
+  document.getElementById("time-dir").textContent = frToAr ? "Français ➔ Arabe" : "Arabe ➔ Français";
+  document.getElementById("time-word").textContent = frToAr ? item.fr : item.ar;
+  const list = document.getElementById("time-options");
+  list.innerHTML = "";
+  makeOptions(item, tg.pool, frToAr, 4).forEach(opt => {
+    const btn = document.createElement("button");
+    btn.className = "opt-btn";
+    btn.textContent = opt;
+    btn.onclick = () => timeAnswer(btn, opt);
+    list.appendChild(btn);
+  });
+}
+function timeAnswer(btn, val) {
+  if (!tg || tg.locked || tg.left <= 0) return;
+  tg.locked = true;
+  const ok = val === tg.answer;
+  Array.from(document.getElementById("time-options").children).forEach(b => {
+    b.disabled = true;
+    if (b.textContent === tg.answer) b.classList.add("correct");
+  });
+  if (ok) {
+    tg.score++;
+    soundWin();
+    avatarReact("happy");
+  } else {
+    btn.classList.add("wrong");
+    addMistake(tg.item, tg.item.lvl);
+    soundFail();
+    avatarReact("sad");
+  }
+  updateTimeUI();
+  clearTimeout(timeNextT);
+  timeNextT = setTimeout(timeNextQ, ok ? 250 : 800);
+}
+function endTime() {
+  stopGames();
+  const key = tg.lvl < 0 ? "all" : String(tg.lvl);
+  const best = loadJSON(userKey("best"), {});
+  const old = best[key] || 0;
+  const record = tg.score > old;
+  if (record) { best[key] = tg.score; saveJSON(userKey("best"), best); }
+  const msg = record && tg.score > 0
+    ? `${tg.score} réponses · 🏆 Nouveau record ! · رقم قياسي جديد`
+    : `${tg.score} réponses · Record : ${Math.max(old, tg.score)}`;
+  showResult("⏱ Temps écoulé ! · انتهى الوقت", msg, tg.score >= 8);
+}
+
+// --- DÉMARRAGE ---
+playerName = getSavedName();
+initAvatarSlots();
+buildAvatarGrid();
+applyName();
+if (playerName) afterName(); else showScreen("name-screen");
+</script>
+</body>
+</html>

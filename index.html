@@ -256,6 +256,20 @@
   @keyframes fly { to { transform:translate(var(--dx),var(--dy)) rotate(360deg); opacity:0; } }
   .cheer { position:absolute; left:50%; top:45%; font-size:1.6rem; font-weight:bold; color:#e17055; white-space:nowrap; z-index:7; pointer-events:none; animation:cheerUp 1.3s ease-out forwards; text-shadow:0 2px 0 #fff; }
   @keyframes cheerUp { 0%{opacity:0;transform:translate(-50%,20px) scale(0.6)} 30%{opacity:1;transform:translate(-50%,0) scale(1.2)} 100%{opacity:0;transform:translate(-50%,-40px) scale(1)} }
+
+  /* --- Classement et espace prof --- */
+  .tabs { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:8px 0; }
+  .tab-btn { border:3px solid #74b9ff; background:#f8f9fa; color:#2d3436; border-radius:20px; padding:6px 12px; font-weight:bold; font-size:0.95rem; cursor:pointer; }
+  .tab-btn.active { background:#0984e3; color:#fff; border-color:#0984e3; }
+  .board-row { display:flex; align-items:center; gap:8px; background:#f8f9fa; border:2px solid #dfe6e9; border-radius:12px; padding:8px 12px; margin:6px 0; font-weight:bold; text-align:start; }
+  .board-row.me { background:#ffeaa7; border-color:#fdcb6e; }
+  .board-rank { min-width:2.2em; }
+  .board-name { flex:1; word-break:break-word; }
+  .board-val { color:#0984e3; white-space:nowrap; }
+  .board-sub { font-size:0.8rem; color:#636e72; font-weight:normal; }
+  .t-card { background:#f8f9fa; border:2px solid #dfe6e9; border-radius:12px; padding:8px 12px; margin:6px 0; text-align:start; cursor:pointer; }
+  .t-detail { background:#fff; border:2px dashed #74b9ff; border-radius:12px; padding:8px 12px; margin:4px 0 8px; text-align:start; font-size:0.9rem; font-weight:normal; }
+  .note { font-size:0.85rem; color:#636e72; }
 </style>
 </head>
 <body>
@@ -281,6 +295,8 @@
     <div class="avatar-slot"></div>
     <h2 style="color:#0984e3;">Bienvenue, <span class="pname">champion</span> ! 🚀</h2>
     <p style="font-size:1.05rem; margin:6px 0;">Choisis ton mode de jeu :<br><span dir="rtl">اختر نمط اللعب</span></p>
+
+    <div><button class="btn-fun" style="background:linear-gradient(90deg,#f6d365,#fda085); color:#2d3436;" onclick="openBoard()">🏆 Classement · الترتيب</button></div>
 
     <h3 class="mode-title">🎯 Défi · تحدي</h3>
     <p class="mode-desc">5 bonnes réponses pour débloquer le niveau suivant, puis le grand défi : traduire 100 phrases de l'arabe vers le français !<br><span dir="rtl">5 إجابات صحيحة للانتقال إلى المستوى التالي، ثم تحدي ترجمة 100 جملة من العربية إلى الفرنسية</span></p>
@@ -317,6 +333,7 @@
     </div>
 
     <p style="margin-top:14px;">
+      <button class="btn-fun btn-secondary" style="font-size:0.9rem; padding:6px 16px;" onclick="openTeacher()">👩‍🏫 Espace prof · فضاء الأستاذ</button>
       <button class="btn-fun btn-secondary" style="font-size:0.9rem; padding:6px 16px;" onclick="changeAvatar()">🎭 Changer de personnage · تغيير الشخصية</button>
       <button class="btn-fun btn-secondary" id="voice-btn" style="font-size:0.9rem; padding:6px 16px;" onclick="toggleVoice()">🔊 Voix</button>
       <button class="btn-fun btn-secondary" style="font-size:0.9rem; padding:6px 16px;" onclick="changeName()">✏️ Changer de prénom · تغيير الاسم</button>
@@ -379,6 +396,35 @@
     <h2 style="font-size:2rem; color:#00b894;">🏆 BRAVO <span class="pname">champion</span> ! 🏆</h2>
     <p style="font-size:1.2rem;">Tu as terminé tous les niveaux du jeu de <strong>Prof. Yassine Omari</strong> !</p>
     <button class="btn-fun btn-green" onclick="goHome()">🔁 Rejouer</button>
+  </div>
+
+  <!-- ÉCRAN CLASSEMENT -->
+  <div id="board-screen" class="hidden">
+    <div class="avatar-slot"></div>
+    <h2 style="color:#0984e3; margin:4px 0;">🏆 Classement · الترتيب</h2>
+    <div class="tabs" id="board-tabs"></div>
+    <div id="board-list"></div>
+    <button class="btn-fun btn-secondary" onclick="goHome()">🏠 Menu</button>
+  </div>
+
+  <!-- ÉCRAN ESPACE PROF -->
+  <div id="teacher-screen" class="hidden">
+    <h2 style="color:#0984e3; margin:4px 0;">👩‍🏫 Espace prof · فضاء الأستاذ</h2>
+    <div id="pin-box">
+      <p style="font-weight:bold;">Code secret · الرمز السري</p>
+      <input id="pin-input" class="name-input" type="password" inputmode="numeric" maxlength="8" placeholder="••••" onkeydown="if(event.key==='Enter') checkPin()">
+      <div><button class="btn-fun btn-green" onclick="checkPin()">Entrer · دخول</button></div>
+      <div id="pin-msg" style="font-weight:bold; color:#d63031;"></div>
+    </div>
+    <div id="teacher-content" class="hidden">
+      <div id="teacher-status" class="note"></div>
+      <h3 style="margin:10px 0 4px;">👨‍🎓 Élèves · التلاميذ</h3>
+      <p class="note" style="margin:0;">Touche un élève pour voir le détail · اضغط على تلميذ لرؤية التفاصيل</p>
+      <div id="teacher-students"></div>
+      <h3 style="margin:14px 0 4px;">❗ Mots difficiles de la classe · كلمات صعبة</h3>
+      <div id="teacher-words"></div>
+    </div>
+    <div style="margin-top:10px;"><button class="btn-fun btn-secondary" onclick="goHome()">🏠 Menu</button></div>
   </div>
 
   <!-- ÉCRAN PERSONNAGE -->
@@ -843,7 +889,8 @@ let orderIndex = 0;
 function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5); }
 
 const SCREENS = ["name-screen", "avatar-screen", "start-screen", "quiz-screen", "order-screen", "win-screen",
-  "level-screen", "race-screen", "match-screen", "time-screen", "shoot-screen", "result-screen"];
+  "level-screen", "race-screen", "match-screen", "time-screen", "shoot-screen", "result-screen",
+  "board-screen", "teacher-screen"];
 
 function showScreen(id) {
   SCREENS.forEach(s => {
@@ -959,6 +1006,7 @@ function continueGame() {
 
 function getMistakes() { return loadJSON(userKey("mistakes"), {}); }
 function addMistake(item, lvl) {
+  postError(item, lvl);
   const m = getMistakes();
   m[lvl + "|" + item.fr] = { fr: item.fr, ar: item.ar, lvl: lvl };
   saveJSON(userKey("mistakes"), m);
@@ -994,11 +1042,13 @@ let queue = [];
 let levelTotal = 0;
 let currentItem = null;
 let currentLvl = 0;
+let attempts = 0;
 
 function startQuiz(lvl) {
   practiceMode = false;
   reviewMode = false;
   currentLevel = lvl;
+  attempts = 0;
   score = 0;
   streak = 0;
   showScreen("quiz-screen");
@@ -1007,6 +1057,7 @@ function startQuiz(lvl) {
 }
 
 function loadPracticeLevel() {
+  attempts = 0;
   queue = shuffle(levels[currentLevel].map(it => ({ fr: it.fr, ar: it.ar, lvl: currentLevel })));
   levelTotal = queue.length;
   streak = 0;
@@ -1062,6 +1113,8 @@ function nextQuestion() {
         goHome();
         return;
       }
+      postScore("pratique", currentLevel, levelTotal, attempts);
+      attempts = 0;
       const done = currentLevel + 1;
       currentLevel++;
       if (currentLevel >= levels.length) {
@@ -1073,6 +1126,8 @@ function nextQuestion() {
     }
   } else if (score >= WIN_SCORE) {
     currentLevel++;
+    postScore("defi", currentLevel - 1, WIN_SCORE, attempts);
+    attempts = 0;
     score = 0;
     streak = 0;
     if (currentLevel >= levels.length) {
@@ -1129,6 +1184,7 @@ function selectOption(btn, val) {
   const btns = document.querySelectorAll(".opt-btn");
   btns.forEach(b => b.disabled = true);
   const fb = document.getElementById("quiz-feedback");
+  if (!reviewMode) attempts++;
 
   if (val === currentAnswer) {
     soundWin();
@@ -1222,6 +1278,7 @@ function checkSentence() {
     clearTimeout(orderTimer);
     orderTimer = setTimeout(() => {
       orderIndex++;
+      if (orderIndex % 10 === 0) postScore("phrases", null, orderIndex, sentences.length);
       if (orderIndex >= sentences.length) showScreen("win-screen");
       else loadSentence();
     }, voiceOn ? 2600 : 900);
@@ -1435,6 +1492,7 @@ function raceResolve(btn, val) {
 }
 function endRace() {
   const ratio = race.score / race.words.length;
+  postScore("race", lastGame.lvl, race.score, race.words.length);
   showResult("🚀 Course terminée ! · انتهى السباق",
     `${race.score} / ${race.words.length} · ${starsFor(ratio)}`, ratio >= 0.6);
 }
@@ -1506,6 +1564,7 @@ function flipCard(i) {
   }
 }
 function endMatch() {
+  postScore("match", lastGame.lvl, mg.moves <= 9 ? 3 : (mg.moves <= 14 ? 2 : 1), 3);
   const stars = mg.moves <= 9 ? "⭐⭐⭐" : (mg.moves <= 14 ? "⭐⭐" : "⭐");
   showResult("🃏 Bravo ! · أحسنت", `${mg.moves} coups · ${mg.moves} حركة · ${stars}`, true);
 }
@@ -1577,6 +1636,7 @@ function timeAnswer(btn, val) {
 }
 function endTime() {
   stopGames();
+  postScore("time", tg.lvl, tg.score, null);
   const key = tg.lvl < 0 ? "all" : String(tg.lvl);
   const best = loadJSON(userKey("best"), {});
   const old = best[key] || 0;
@@ -1756,7 +1816,207 @@ function shootImpact(el, ok) {
 
 function endShoot() {
   const ratio = sh.score / sh.words.length;
+  postScore("shoot", lastGame.lvl, sh.score, sh.words.length);
   showResult("🎯 Partie terminée ! · انتهت اللعبة", `${sh.score} / ${sh.words.length} · ${starsFor(ratio)}`, ratio >= 0.6);
+}
+
+// --- SUPABASE : RÉSULTATS PARTAGÉS (classement + espace prof) ---
+const SB_URL = "https://jcgxucuqwqsyrwwdkuba.supabase.co";
+const SB_KEY = "sb_publishable_dXMdzjI4zhjXVaBhFHNfQw_ph5ZjInj";
+const TEACHER_PIN = "1991";
+
+function sbHeaders(isJson) {
+  const h = { apikey: SB_KEY };
+  if (isJson) { h["Content-Type"] = "application/json"; h["Prefer"] = "return=minimal"; }
+  return h;
+}
+function sbInsert(table, row) {
+  try {
+    fetch(SB_URL + "/rest/v1/" + table, { method: "POST", headers: sbHeaders(true), body: JSON.stringify(row), keepalive: true }).catch(() => {});
+  } catch (e) {}
+}
+async function sbSelect(table, query) {
+  const r = await fetch(SB_URL + "/rest/v1/" + table + "?" + query, { headers: sbHeaders(false) });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+}
+function postScore(game, level, score, total) {
+  if (!playerName) return;
+  sbInsert("scores", { player: playerName.slice(0, 20), game: game, level: level, score: score, total: total });
+}
+function postError(item, lvl) {
+  if (!playerName) return;
+  sbInsert("errors", { player: playerName.slice(0, 20), fr: item.fr, ar: item.ar, level: lvl });
+}
+
+function mk(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+const GAME_LABELS = { defi: "Défi", pratique: "Entraînement", race: "Course", match: "Paires", time: "Chrono", shoot: "Tir", phrases: "Phrases" };
+const BOARD_TABS = [["all", "⭐ Général"], ["time", "⏱ Chrono"], ["race", "🚀 Course"], ["shoot", "🎯 Tir"], ["match", "🃏 Paires"]];
+let boardRows = null;
+let boardTab = "all";
+
+// --- CLASSEMENT ---
+function openBoard() {
+  showScreen("board-screen");
+  avatarSay(`Qui sera le champion, ${playerName} ? · من سيكون البطل؟`, "happy");
+  const tabs = document.getElementById("board-tabs");
+  tabs.innerHTML = "";
+  BOARD_TABS.forEach(t => {
+    const b = mk("button", "tab-btn" + (t[0] === boardTab ? " active" : ""), t[1]);
+    b.onclick = () => { boardTab = t[0]; renderBoard(); markTabs(); };
+    tabs.appendChild(b);
+  });
+  const list = document.getElementById("board-list");
+  list.innerHTML = "";
+  list.appendChild(mk("p", "note", "⏳ Chargement… · جارٍ التحميل"));
+  sbSelect("scores", "select=player,game,level,score,total,created_at&order=created_at.desc&limit=1000")
+    .then(rows => { boardRows = rows; renderBoard(); })
+    .catch(() => {
+      list.innerHTML = "";
+      list.appendChild(mk("p", "note", "⚠️ Pas de connexion au classement. · لا يوجد اتصال بالترتيب"));
+    });
+}
+function markTabs() {
+  const tabs = document.getElementById("board-tabs").children;
+  BOARD_TABS.forEach((t, i) => tabs[i].className = "tab-btn" + (t[0] === boardTab ? " active" : ""));
+}
+function renderBoard() {
+  const list = document.getElementById("board-list");
+  list.innerHTML = "";
+  if (!boardRows || boardRows.length === 0) {
+    list.appendChild(mk("p", "note", "Personne n'a encore joué. Sois le premier ! · كن أول لاعب"));
+    return;
+  }
+  const byPlayer = {};
+  boardRows.forEach(r => {
+    const k = (r.player || "").trim().toLowerCase();
+    if (!k) return;
+    if (!byPlayer[k]) byPlayer[k] = { name: r.player, total: 0, best: {}, sessions: 0 };
+    const p = byPlayer[k];
+    p.sessions++;
+    if (r.game !== "phrases") p.total += r.score;
+    if (!p.best[r.game] || r.score > p.best[r.game].score) p.best[r.game] = { score: r.score, total: r.total };
+  });
+  let rows;
+  if (boardTab === "all") {
+    rows = Object.values(byPlayer).map(p => ({ name: p.name, val: p.total, label: p.total + " pts", sub: p.sessions + " parties · لعبة" }));
+  } else {
+    rows = Object.values(byPlayer).filter(p => p.best[boardTab]).map(p => {
+      const b = p.best[boardTab];
+      return { name: p.name, val: b.score, label: boardTab === "time" ? b.score + " ✅" : (boardTab === "match" ? "⭐".repeat(b.score) : b.score + " / " + b.total), sub: "" };
+    });
+  }
+  rows.sort((a, b) => b.val - a.val);
+  if (rows.length === 0) { list.appendChild(mk("p", "note", "Pas encore de résultat pour ce jeu. · لا توجد نتائج بعد")); return; }
+  const medals = ["🥇", "🥈", "🥉"];
+  rows.slice(0, 20).forEach((r, i) => {
+    const me = r.name.trim().toLowerCase() === (playerName || "").trim().toLowerCase();
+    const row = mk("div", "board-row" + (me ? " me" : ""));
+    row.appendChild(mk("span", "board-rank", medals[i] || String(i + 1)));
+    const nm = mk("span", "board-name", r.name);
+    if (r.sub) nm.appendChild(mk("div", "board-sub", r.sub));
+    row.appendChild(nm);
+    row.appendChild(mk("span", "board-val", r.label));
+    list.appendChild(row);
+  });
+}
+
+// --- ESPACE PROF ---
+let teacherOK = false;
+function openTeacher() {
+  showScreen("teacher-screen");
+  document.getElementById("pin-input").value = "";
+  document.getElementById("pin-msg").textContent = "";
+  document.getElementById("pin-box").classList.toggle("hidden", teacherOK);
+  document.getElementById("teacher-content").classList.toggle("hidden", !teacherOK);
+  if (teacherOK) loadTeacher();
+}
+function checkPin() {
+  if (document.getElementById("pin-input").value === TEACHER_PIN) {
+    teacherOK = true;
+    document.getElementById("pin-box").classList.add("hidden");
+    document.getElementById("teacher-content").classList.remove("hidden");
+    loadTeacher();
+  } else {
+    document.getElementById("pin-msg").textContent = "❌ Code incorrect · رمز خاطئ";
+  }
+}
+function fmtDate(iso) {
+  try { return new Date(iso).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" }) + " " + new Date(iso).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }); } catch (e) { return ""; }
+}
+function loadTeacher() {
+  const st = document.getElementById("teacher-status");
+  st.textContent = "⏳ Chargement… · جارٍ التحميل";
+  document.getElementById("teacher-students").innerHTML = "";
+  document.getElementById("teacher-words").innerHTML = "";
+  Promise.all([
+    sbSelect("scores", "select=player,game,level,score,total,created_at&order=created_at.desc&limit=1000"),
+    sbSelect("errors", "select=player,fr,ar,level,created_at&order=created_at.desc&limit=1000")
+  ]).then(res => { st.textContent = `${res[0].length} parties · ${res[1].length} erreurs (les plus récentes)`; renderTeacher(res[0], res[1]); })
+    .catch(e => { st.textContent = "⚠️ Erreur de connexion (" + e.message + "). Vérifie les tables Supabase. · خطأ في الاتصال"; });
+}
+function renderTeacher(scores, errors) {
+  const P = {};
+  const get = name => {
+    const k = (name || "").trim().toLowerCase();
+    if (!P[k]) P[k] = { name: name, sessions: [], errs: {}, points: 0, accS: 0, accT: 0, last: "" };
+    return P[k];
+  };
+  scores.forEach(r => {
+    const p = get(r.player);
+    p.sessions.push(r);
+    if (r.game !== "phrases") p.points += r.score;
+    if ((r.game === "defi" || r.game === "pratique") && r.total) { p.accS += r.score; p.accT += r.total; }
+    if (!p.last || r.created_at > p.last) p.last = r.created_at;
+  });
+  const classWords = {};
+  errors.forEach(e => {
+    const p = get(e.player);
+    const k = e.fr + " = " + e.ar;
+    p.errs[k] = (p.errs[k] || 0) + 1;
+    classWords[k] = (classWords[k] || 0) + 1;
+    if (!p.last || e.created_at > p.last) p.last = e.created_at;
+  });
+  const box = document.getElementById("teacher-students");
+  box.innerHTML = "";
+  const players = Object.values(P).sort((a, b) => (b.last || "").localeCompare(a.last || ""));
+  if (players.length === 0) box.appendChild(mk("p", "note", "Aucun résultat pour l'instant. · لا توجد نتائج بعد"));
+  players.forEach(p => {
+    const card = mk("div", "t-card");
+    const acc = p.accT ? Math.round(p.accS / p.accT * 100) + " %" : "—";
+    card.appendChild(mk("div", "", p.name));
+    card.appendChild(mk("div", "board-sub", `${p.sessions.length} parties · ${p.points} pts · précision ${acc} · dernière activité ${fmtDate(p.last)}`));
+    const detail = mk("div", "t-detail hidden");
+    const errs = Object.entries(p.errs).sort((a, b) => b[1] - a[1]).slice(0, 10);
+    detail.appendChild(mk("div", "", "Mots à revoir · كلمات للمراجعة :"));
+    if (errs.length === 0) detail.appendChild(mk("div", "board-sub", "Aucune erreur enregistrée · لا أخطاء"));
+    errs.forEach(e => detail.appendChild(mk("div", "", `• ${e[0]}  (×${e[1]})`)));
+    detail.appendChild(mk("div", "", "Dernières parties · آخر الألعاب :"));
+    p.sessions.slice(0, 8).forEach(r => {
+      const lv = (r.level === null || r.level === undefined) ? "" : (r.level < 0 ? " · tous niveaux" : " · niv. " + (r.level + 1));
+      const sc = r.total ? `${r.score}/${r.total}` : String(r.score);
+      detail.appendChild(mk("div", "", `• ${GAME_LABELS[r.game] || r.game}${lv} : ${sc}  (${fmtDate(r.created_at)})`));
+    });
+    card.onclick = () => detail.classList.toggle("hidden");
+    box.appendChild(card);
+    box.appendChild(detail);
+  });
+  const wbox = document.getElementById("teacher-words");
+  wbox.innerHTML = "";
+  const words = Object.entries(classWords).sort((a, b) => b[1] - a[1]).slice(0, 15);
+  if (words.length === 0) wbox.appendChild(mk("p", "note", "Aucune erreur enregistrée. · لا أخطاء"));
+  words.forEach((w, i) => {
+    const row = mk("div", "board-row");
+    row.appendChild(mk("span", "board-rank", String(i + 1)));
+    row.appendChild(mk("span", "board-name", w[0]));
+    row.appendChild(mk("span", "board-val", "×" + w[1]));
+    wbox.appendChild(row);
+  });
 }
 
 // --- DÉMARRAGE ---
